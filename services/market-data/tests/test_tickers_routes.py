@@ -45,7 +45,7 @@ def _sample_prices_df() -> pd.DataFrame:
 
 
 class TestGetPrices:
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_returns_prices_for_single_ticker(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -67,7 +67,7 @@ class TestGetPrices:
         close_val = first.get("close", first.get("Close"))
         assert close_val == 152.0
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_returns_multiple_tickers(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -95,7 +95,7 @@ class TestGetPrices:
 
 
 class TestGetReturns:
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_returns_log_returns_matrix(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -113,7 +113,7 @@ class TestGetReturns:
         # Should have 2 returns (3 prices - 1)
         assert len(data["AAPL"]) == 2
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_returns_values_are_floats(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -133,7 +133,7 @@ class TestGetReturns:
 
 
 class TestGetInfo:
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_returns_ticker_info(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -150,7 +150,7 @@ class TestGetInfo:
         assert data["sector"] == "Technology"
         assert data["marketCap"] == 3000000000000
 
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_caches_result(self, mock_fetch: AsyncMock, client: TestClient) -> None:
         mock_fetch.return_value = {"sector": "Technology"}
 
@@ -177,7 +177,7 @@ class TestHealthCheck:
 
 
 class TestSearchTickers:
-    @patch("src.routes.tickers.fetch_ticker_search")
+    @patch("src.routes.tickers.provider.search")
     def test_returns_results(self, mock_search: AsyncMock, client: TestClient) -> None:
         mock_search.return_value = [
             {"symbol": "BRK-B", "name": "Berkshire Hathaway Inc.", "exchange": "NYSE", "type": "EQUITY"},
@@ -192,7 +192,7 @@ class TestSearchTickers:
         assert data[0]["name"] == "Berkshire Hathaway Inc."
         assert data[0]["exchange"] == "NYSE"
 
-    @patch("src.routes.tickers.fetch_ticker_search")
+    @patch("src.routes.tickers.provider.search")
     def test_short_query_returns_empty_without_fetch(
         self, mock_search: AsyncMock, client: TestClient
     ) -> None:
@@ -201,7 +201,7 @@ class TestSearchTickers:
         assert resp.json() == []
         mock_search.assert_not_called()
 
-    @patch("src.routes.tickers.fetch_ticker_search")
+    @patch("src.routes.tickers.provider.search")
     def test_cache_set_called_on_miss(
         self, mock_search: AsyncMock, client: TestClient
     ) -> None:
@@ -213,7 +213,7 @@ class TestSearchTickers:
         # Verify cache_set was called
         app.state.redis.set.assert_awaited()
 
-    @patch("src.routes.tickers.fetch_ticker_search")
+    @patch("src.routes.tickers.provider.search")
     def test_missing_q_param_returns_422(
         self, mock_search: AsyncMock, client: TestClient
     ) -> None:

@@ -70,7 +70,7 @@ class TestReturnsCache:
             get_returns_cache_key(["IEMG"], Period.TEN_YEAR)
         )
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_repeat_returns_request_never_reaches_yahoo(
         self, mock_fetch: AsyncMock, client: TestClient, redis: FakeRedis
     ) -> None:
@@ -87,7 +87,7 @@ class TestReturnsCache:
         assert redis.ttls[key] == RETURNS_TTL
         assert redis.ttls["prices:IEMG:5y"] == PRICES_TTL
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_new_ticker_set_reuses_cached_prices(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -100,7 +100,7 @@ class TestReturnsCache:
         assert resp.status_code == 200
         mock_fetch.assert_not_awaited()
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_partial_returns_are_not_cached(
         self, mock_fetch: AsyncMock, client: TestClient, redis: FakeRedis
     ) -> None:
@@ -114,7 +114,7 @@ class TestReturnsCache:
 
 
 class TestInfoAndFundamentalsCache:
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_repeat_info_request_never_reaches_yahoo(
         self, mock_info: AsyncMock, client: TestClient
     ) -> None:
@@ -125,7 +125,7 @@ class TestInfoAndFundamentalsCache:
 
         assert mock_info.await_count == 1
 
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_empty_info_is_not_cached(
         self, mock_info: AsyncMock, client: TestClient, redis: FakeRedis
     ) -> None:
@@ -135,10 +135,10 @@ class TestInfoAndFundamentalsCache:
 
         assert "info:AAPL" not in redis.store
 
-    @patch("src.routes.tickers.fetch_cashflow")
-    @patch("src.routes.tickers.fetch_balance_sheet")
-    @patch("src.routes.tickers.fetch_financials")
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_cashflow")
+    @patch("src.routes.tickers.provider.fetch_balance_sheet")
+    @patch("src.routes.tickers.provider.fetch_financials")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_empty_fundamentals_are_not_cached(
         self,
         mock_info: AsyncMock,
@@ -162,10 +162,10 @@ class TestInfoAndFundamentalsCache:
 
 
 class TestScreenerUsesCache:
-    @patch("src.routes.tickers.fetch_cashflow")
-    @patch("src.routes.tickers.fetch_balance_sheet")
-    @patch("src.routes.tickers.fetch_financials")
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_cashflow")
+    @patch("src.routes.tickers.provider.fetch_balance_sheet")
+    @patch("src.routes.tickers.provider.fetch_financials")
+    @patch("src.routes.tickers.provider.fetch_info")
     async def test_screener_quality_reads_cached_fundamentals(
         self,
         mock_info: AsyncMock,

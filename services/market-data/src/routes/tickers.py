@@ -22,6 +22,7 @@ from src.domain.quality import (
     quality_score,
     thesis_health_check,
 )
+from src.infrastructure.provider import market_data_provider as provider
 from src.infrastructure.redis_cache import (
     FUNDAMENTALS_TTL,
     INFO_TTL,
@@ -39,15 +40,7 @@ from src.infrastructure.redis_cache import (
     get_returns_cache_key,
     get_search_cache_key,
 )
-from src.infrastructure.yfinance_adapter import (
-    YahooRateLimitedError,
-    fetch_balance_sheet,
-    fetch_cashflow,
-    fetch_financials,
-    fetch_prices_batch,
-    fetch_ticker_info,
-    fetch_ticker_search,
-)
+from src.infrastructure.yfinance_adapter import YahooRateLimitedError
 from src.models import Period, Price
 
 router = APIRouter(
@@ -112,7 +105,7 @@ async def _get_prices_cached(
                 # batches do not line up
                 await asyncio.sleep(random.uniform(1.5, 2.5))
             try:
-                fetched = await fetch_prices_batch(batch, period)
+                fetched = await provider.fetch_prices_batch(batch, period)
             except YahooRateLimitedError as exc:
                 # Keep what Yahoo did give us, then surface the throttle
                 # (the app turns it into 503 + Retry-After).
@@ -146,7 +139,7 @@ async def get_info_cached(ticker: str, redis: Redis) -> dict[str, Any]:
         # anything but a non-empty object as a miss instead of a 500.
         if isinstance(parsed, dict) and parsed:
             return cast(dict[str, Any], parsed)
-    out = await fetch_ticker_info(ticker)
+    out = await provider.fetch_info(ticker)
     if out:  # never cache an empty answer: it would hide the ticker for 48h
         await cache_set(
             redis, get_info_cache_key(ticker), json.dumps(out), ttl=INFO_TTL
@@ -176,7 +169,7 @@ async def get_financials_cached(ticker: str, redis: Redis) -> pd.DataFrame:
         df = _dataframe_from_split_cache(cached)
         if df is not None:
             return df
-    df = await fetch_financials(ticker)
+    df = await provider.fetch_financials(ticker)
     await _cache_fundamentals(redis, get_financials_cache_key(ticker), df)
     return df
 
@@ -188,7 +181,7 @@ async def get_balance_sheet_cached(ticker: str, redis: Redis) -> pd.DataFrame:
         df = _dataframe_from_split_cache(cached)
         if df is not None:
             return df
-    df = await fetch_balance_sheet(ticker)
+    df = await provider.fetch_balance_sheet(ticker)
     await _cache_fundamentals(redis, get_balance_sheet_cache_key(ticker), df)
     return df
 
@@ -200,7 +193,7 @@ async def get_cashflow_cached(ticker: str, redis: Redis) -> pd.DataFrame:
         df = _dataframe_from_split_cache(cached)
         if df is not None:
             return df
-    df = await fetch_cashflow(ticker)
+    df = await provider.fetch_cashflow(ticker)
     await _cache_fundamentals(redis, get_cashflow_cache_key(ticker), df)
     return df
 
@@ -278,7 +271,7 @@ async def search_tickers(
     if cached is not None:
         return cast(list[dict[str, str]], json.loads(cached))
 
-    results = await fetch_ticker_search(q, max_results=limit)
+    results = await provider.search(q, max_results=limit)
     await cache_set(redis, cache_key, json.dumps(results), ttl=SEARCH_TTL)
     return results
 

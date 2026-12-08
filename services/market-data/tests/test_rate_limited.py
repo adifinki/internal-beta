@@ -127,7 +127,7 @@ class TestAdapter:
 
 
 class TestRoutes:
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_returns_answers_503_with_retry_after(
         self, mock_fetch: AsyncMock, client: TestClient, redis: FakeRedis
     ) -> None:
@@ -149,7 +149,7 @@ class TestRoutes:
         assert "prices:NBIX:10y" in redis.store
         assert "prices:IEMG:10y" not in redis.store
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_prices_answers_503(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
@@ -159,7 +159,7 @@ class TestRoutes:
 
         assert resp.status_code == 503
 
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_info_answers_503(
         self, mock_info: AsyncMock, client: TestClient, redis: FakeRedis
     ) -> None:
@@ -171,7 +171,7 @@ class TestRoutes:
         assert "Retry-After" in resp.headers
         assert "info:IEMG" not in redis.store
 
-    @patch("src.routes.tickers.fetch_ticker_info")
+    @patch("src.routes.tickers.provider.fetch_info")
     def test_cached_null_info_is_a_miss_not_a_500(
         self, mock_info: AsyncMock, client: TestClient, redis: FakeRedis
     ) -> None:
@@ -193,7 +193,7 @@ class TestRoutes:
 
         assert await yfinance_adapter.fetch_ticker_info("IEMG") == {}
 
-    @patch("src.routes.tickers.fetch_prices_batch")
+    @patch("src.routes.tickers.provider.fetch_prices_batch")
     def test_no_data_without_throttle_is_still_400(
         self, mock_fetch: AsyncMock, client: TestClient
     ) -> None:
