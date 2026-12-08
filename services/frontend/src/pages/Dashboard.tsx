@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Holding } from "../api/client";
-import { analyzePortfolio, getPortfolioProfile, getCorrelation } from "../api/client";
+import { analyzePortfolio, getPortfolioProfile, getCorrelation, isDataProviderBusy } from "../api/client";
+import DataProviderBusy from "../components/DataProviderBusy";
 import InfoTooltip from "../components/InfoTooltip";
 import CorrelationMatrix from "../components/CorrelationMatrix/CorrelationMatrix";
 import EfficientFrontier from "../components/EfficientFrontier/EfficientFrontier";
@@ -49,10 +50,28 @@ export default function Dashboard({ holdings }: Props) {
   const isLoading = analysisQuery.isLoading || profileQuery.isLoading || correlationQuery.isLoading;
   const error = analysisQuery.error || profileQuery.error || correlationQuery.error;
 
+  const queries = [analysisQuery, profileQuery, correlationQuery];
+  const busyRetrying = queries.some((q) => q.isFetching && isDataProviderBusy(q.failureReason));
+
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="text-sm text-slate-500">Loading portfolio analysis...</div>
+        {busyRetrying ? (
+          <DataProviderBusy retrying />
+        ) : (
+          <div className="text-sm text-slate-500">Loading portfolio analysis...</div>
+        )}
+      </div>
+    );
+  }
+
+  if (isDataProviderBusy(error)) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <DataProviderBusy
+          retrying={false}
+          onRetry={() => queries.forEach((q) => q.error && void q.refetch())}
+        />
       </div>
     );
   }

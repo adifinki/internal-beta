@@ -1,10 +1,13 @@
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import redis.asyncio as redis
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .infrastructure.yfinance_adapter import YahooRateLimitedError
 from .routes.screener import router as ScreenerRouter
 from .routes.tickers import router as TickersRouter
 
@@ -16,6 +19,7 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -38,6 +42,24 @@ app = FastAPI(
 
 app.include_router(TickersRouter)
 app.include_router(ScreenerRouter)
+
+
+@app.exception_handler(YahooRateLimitedError)
+async def yahoo_rate_limited_handler(
+    request: Request, exc: YahooRateLimitedError
+) -> JSONResponse:
+    """Yahoo throttled us: a transient 503 the caller can retry, not a 400."""
+    logger.warning("Answering 503 for %s: %s", request.url.path, exc)
+    return JSONResponse(
+        status_code=503,
+        headers={"Retry-After": str(exc.retry_after)},
+        content={
+            "detail": "Data provider busy (Yahoo Finance rate limit). "
+            "Try again in a minute.",
+            "code": "data_provider_busy",
+            "retry_after": exc.retry_after,
+        },
+    )
 
 
 @app.get("/health")

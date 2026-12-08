@@ -40,6 +40,7 @@ from src.domain.sharpe import compute_sharpe, sortino_from_daily
 from src.domain.stress import compute_stress
 from src.domain.var import compute_cvar, compute_var
 from src.infrastructure.market_data_client import (
+    MarketDataBusyError,
     fetch_info_batch,
     fetch_quality_batch,
     fetch_returns,
@@ -700,6 +701,8 @@ async def batch_beta(
                     all_cand_returns = all_cand_returns.join(
                         batch_returns[new_cols], how="outer"
                     )
+        except MarketDataBusyError:
+            raise  # transient: answer 503 so the UI retries, not a partial result
         except Exception:
             continue
 
