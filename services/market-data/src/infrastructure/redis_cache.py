@@ -1,5 +1,7 @@
 # Cache-aside helper: get(key) / set(key, value, ttl)
-# TTL: 24h
+#
+# Every Yahoo-backed result is cached here so repeat screens and analyses are
+# served from Redis instead of hitting Yahoo (which rate-limits bursts).
 
 from typing import cast
 
@@ -7,7 +9,11 @@ from redis.asyncio import Redis
 
 from src.models import Period
 
-DEFAULT_TTL = 86400  # 24 hours — prices, info
+DEFAULT_TTL = 86400  # 24 hours — default for derived results
+# Daily bars only change once per trading day, so a few hours is fresh enough
+# and keeps repeat screens (prices, then returns over 5y and 10y) off Yahoo.
+PRICES_TTL = 43200  # 12 hours — OHLCV per ticker and period
+RETURNS_TTL = PRICES_TTL  # returns are derived from cached prices
 FUNDAMENTALS_TTL = (
     604800  # 7 days — financials, balance sheet, cashflow (change quarterly)
 )
@@ -25,6 +31,11 @@ async def cache_set(redis: Redis, key: str, value: str, ttl: int = DEFAULT_TTL) 
 
 def get_prices_cache_key(ticker: str, period: Period) -> str:
     return f"prices:{ticker}:{period}"
+
+
+def get_returns_cache_key(tickers: list[str], period: Period) -> str:
+    """Key for a returns matrix: the same ticker set in any order shares a key."""
+    return f"returns:{period}:{','.join(sorted(set(tickers)))}"
 
 
 def get_info_cache_key(ticker: str) -> str:
