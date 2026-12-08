@@ -5,6 +5,7 @@
 
 import asyncio
 import json
+import random
 from io import StringIO
 from typing import Any, cast
 
@@ -107,7 +108,9 @@ async def _get_prices_cached(
         for i in range(0, len(missing), BATCH_SIZE):
             batch = missing[i : i + BATCH_SIZE]
             if i > 0:
-                await asyncio.sleep(2)  # 2s between batches
+                # ~2s between batches, jittered so concurrent requests'
+                # batches do not line up
+                await asyncio.sleep(random.uniform(1.5, 2.5))
             try:
                 fetched = await fetch_prices_batch(batch, period)
             except YahooRateLimitedError as exc:

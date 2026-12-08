@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import random
 from collections.abc import AsyncGenerator
 from pathlib import Path
 from typing import Any, cast
@@ -36,7 +37,12 @@ router = APIRouter(
 
 # Batch size and delay for yfinance calls to avoid 429s on cold cache.
 _BATCH_SIZE = 10
-_BATCH_DELAY = 1.5  # seconds between batches
+_BATCH_DELAY = 1.5  # seconds between batches, jittered ±25%
+
+
+def _batch_gap() -> float:
+    return _BATCH_DELAY * random.uniform(0.75, 1.25)
+
 
 _DATA_DIR = Path(__file__).parent.parent / "data"
 
@@ -181,7 +187,7 @@ async def get_cheap_quality(
             start = batch_idx * _BATCH_SIZE
             batch = tickers[start : start + _BATCH_SIZE]
             if batch_idx > 0:
-                await asyncio.sleep(_BATCH_DELAY)
+                await asyncio.sleep(_batch_gap())
             batch_results = await asyncio.gather(
                 *[_fetch_info_single(t, redis, throttled) for t in batch]
             )
@@ -195,7 +201,7 @@ async def get_cheap_quality(
             start = batch_idx * _BATCH_SIZE
             batch = tickers[start : start + _BATCH_SIZE]
             if batch_idx > 0:
-                await asyncio.sleep(_BATCH_DELAY)
+                await asyncio.sleep(_batch_gap())
             batch_results = await asyncio.gather(
                 *[_fetch_quality_single(t, redis, throttled) for t in batch]
             )
