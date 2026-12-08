@@ -274,3 +274,32 @@ async def fetch_ticker_search(query: str, max_results: int = 5) -> list[dict[str
     except Exception as exc:
         logger.warning("Ticker search failed for query '%s': %s", query, exc)
         return []
+
+
+class YahooProvider:
+    """MarketDataProvider backed by Yahoo Finance (yfinance). No key needed."""
+
+    name = "yahoo"
+
+    async def fetch_prices(self, ticker: str, period: str = "5y") -> pd.DataFrame:
+        return await fetch_prices(ticker, period)
+
+    async def fetch_prices_batch(
+        self, tickers: list[str], period: str = "5y"
+    ) -> dict[str, pd.DataFrame]:
+        return await fetch_prices_batch(tickers, period)
+
+    async def fetch_info(self, ticker: str) -> dict[str, Any]:
+        return await fetch_ticker_info(ticker)
+
+    async def fetch_financials(self, ticker: str) -> pd.DataFrame:
+        return await fetch_financials(ticker)
+
+    async def fetch_balance_sheet(self, ticker: str) -> pd.DataFrame:
+        return await fetch_balance_sheet(ticker)
+
+    async def fetch_cashflow(self, ticker: str) -> pd.DataFrame:
+        return await fetch_cashflow(ticker)
+
+    async def search(self, query: str, max_results: int = 5) -> list[dict[str, Any]]:
+        return await fetch_ticker_search(query, max_results=max_results)
