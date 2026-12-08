@@ -11,6 +11,8 @@ services:
       - "8001:8001"
     environment:
       REDIS_URL: redis://redis:6379
+      # Optional: Tiingo for US daily prices; unset = Yahoo only
+      TIINGO_API_KEY: ${TIINGO_API_KEY:-}
     depends_on:
       redis:
         condition: service_healthy
