@@ -111,6 +111,18 @@ body {
   }
 }
 
+/* ── Loading placeholder ── */
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--surface-1)) 25%, rgb(var(--surface-2)) 50%, rgb(var(--surface-1)) 75%);
+  background-size: 200% 100%;
+  border: 1px solid rgb(var(--line));
+  animation: shimmer 1.4s linear infinite;
+}
+
 /* ── Badge ── */
 .badge-bordered {
   font-size: 10px;

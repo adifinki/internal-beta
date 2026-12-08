@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getTickerInfo, getBatchBeta, isDataProviderBusy } from "../api/client";
 import DataProviderBusy from "../components/DataProviderBusy";
+import { ErrorNotice } from "../components/States/States";
 import type { Holding, ScreenerResult } from "../api/client";
 import InfoTooltip from "../components/InfoTooltip";
 import { fmtDollar, fmtMultiple, fmtNum, fmtPct } from "../utils/format";
@@ -370,15 +371,11 @@ export default function Screener({ onAnalyze, holdings }: Props) {
         )}
 
         {screener.error && !isDataProviderBusy(screener.error) && (
-          <div className="flex h-48 items-center justify-center text-sm text-red-400">
-            Failed to load screener results.
-          </div>
+          <ErrorNotice title="Couldn't load the screener" error={screener.error} onRetry={() => screener.retry()} />
         )}
 
         {isDataProviderBusy(screener.error) && (
-          <div className="flex h-48 items-center justify-center">
-            <DataProviderBusy retrying={false} />
-          </div>
+          <DataProviderBusy retrying={false} onRetry={() => screener.retry()} />
         )}
 
         {screener.data && hasPortfolio && isDataProviderBusy(betaQuery.failureReason ?? betaQuery.error) && (
@@ -392,8 +389,14 @@ export default function Screener({ onAnalyze, holdings }: Props) {
         )}
 
         {screener.data && filtered.length === 0 && (
-          <div className="flex h-48 items-center justify-center text-sm text-ink-3">
-            No results: adjust your filters.
+          <div className="flex h-48 flex-col items-center justify-center gap-3 text-sm text-ink-3">
+            <p>No stocks match these filters.</p>
+            <button
+              className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-ink-1 hover:bg-surface-3"
+              onClick={() => { setSearch(""); setSectorFilter("All"); }}
+            >
+              Clear filters
+            </button>
           </div>
         )}
 

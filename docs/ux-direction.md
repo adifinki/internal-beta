@@ -29,6 +29,9 @@ dense where data is dense, and never in the way.
 | Section titles | Sentence case, plain words ("Where your risk comes from" for MCTR, "How your holdings move together" for the correlation matrix); the info tooltip keeps the technical term. No all-caps eyebrows. | Tracked caps at 11px read as decoration and were hard to scan. |
 | Contrast | Readable text never goes below `ink-3` (#8a94a3, about 6:1 on cards). `ink-4` is for disabled states and decoration only. | Labels in `#4a5568` measured about 2.4:1 and were hard to read. |
 | Focus | Every interactive element shows a 2px accent ring on keyboard focus (`focus-visible`). | Inputs and tabs had no visible focus, or the browser default only. |
+| States | One component per job: `Skeleton` while loading (shape of the result plus one line saying what is happening), `ErrorNotice` for failures (what failed, the server's own reason, the usual fix, Try again), `EmptyState` with the action that fills it, `DataProviderBusy` for the 503 rate limit. | Errors read "Error: 400 Bad Request" and threw away the server's reason; empty screens were grey sentences with no way forward. |
+| Expensive actions | Heavy analyses run on an explicit pick (list choice, Enter, button), never per keystroke. | Each candidate analysis pulls years of prices for every holding and hits the data provider's rate limit. |
+| Layout by width | Phones (< 768px) get their own pattern where a table would clip: cards for the screener, a second line in the holdings table, stacked tiles. Remaining wide tables scroll inside their card with a sticky first column and a faded edge. | Nothing is cut off, and the scroll is visible when it happens. |
 | Motion | Only on response to an action (tab change fade, expand). Respect `prefers-reduced-motion`. | Staggered entrance animations on every card delayed reading. |
 
 The audit that led here, with each issue and its fix, is in [ux-audit.md](ux-audit.md).

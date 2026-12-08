@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Holding } from "../api/client";
-import { analyzePortfolio, getPortfolioProfile, getCorrelation, isDataProviderBusy } from "../api/client";
+import { ApiError, analyzePortfolio, getPortfolioProfile, getCorrelation, isDataProviderBusy } from "../api/client";
 import DataProviderBusy from "../components/DataProviderBusy";
+import { EmptyState, ErrorNotice, Skeleton } from "../components/States/States";
 import InfoTooltip from "../components/InfoTooltip";
 import CorrelationMatrix from "../components/CorrelationMatrix/CorrelationMatrix";
 import EfficientFrontier from "../components/EfficientFrontier/EfficientFrontier";
@@ -15,9 +16,10 @@ import { RISK_LABELS } from "../utils/labels";
 
 interface Props {
   holdings: Holding[];
+  onEditHoldings: () => void;
 }
 
-export default function Dashboard({ holdings }: Props) {
+export default function Dashboard({ holdings, onEditHoldings }: Props) {
   const tickers = holdings.map((h) => h.ticker);
   const enabled = holdings.length >= 2;
 
@@ -41,48 +43,51 @@ export default function Dashboard({ holdings }: Props) {
 
   if (!enabled) {
     return (
-      <div className="flex h-64 items-center justify-center text-ink-3">
-        Add at least 2 holdings to view your portfolio dashboard.
-      </div>
+      <EmptyState
+        title={holdings.length === 0 ? "No holdings yet" : "Add one more holding"}
+        body="Risk, correlation and the efficient frontier compare holdings with each other, so the analysis needs at least two."
+        action={{ label: "Add holdings", onClick: onEditHoldings }}
+      />
     );
   }
 
   const isLoading = analysisQuery.isLoading || profileQuery.isLoading || correlationQuery.isLoading;
-  const error = analysisQuery.error || profileQuery.error || correlationQuery.error;
+  // Show the most specific failure: a 4xx carries the server's reason (e.g. a
+  // ticker without price history), a 5xx usually does not.
+  const errors = [analysisQuery.error, profileQuery.error, correlationQuery.error].filter(Boolean);
+  const error = errors.find((e) => e instanceof ApiError && e.status < 500) ?? errors[0] ?? null;
 
   const queries = [analysisQuery, profileQuery, correlationQuery];
   const busyRetrying = queries.some((q) => q.isFetching && isDataProviderBusy(q.failureReason));
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        {busyRetrying ? (
-          <DataProviderBusy retrying />
-        ) : (
-          <div className="text-sm text-ink-3">Loading portfolio analysis...</div>
-        )}
-      </div>
+    return busyRetrying ? (
+      <DataProviderBusy retrying />
+    ) : (
+      <Skeleton
+        label="Analyzing 5 years of prices for your holdings..."
+        blocks={["h-20", "h-72", "h-72"]}
+      />
     );
   }
 
   if (isDataProviderBusy(error)) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <DataProviderBusy
-          retrying={false}
-          onRetry={() => queries.forEach((q) => q.error && void q.refetch())}
-        />
-      </div>
+      <DataProviderBusy
+        retrying={false}
+        onRetry={() => queries.forEach((q) => q.error && void q.refetch())}
+      />
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="glass-card text-sm text-red-400">
-          Error: {error instanceof Error ? error.message : "Failed to load data"}
-        </div>
-      </div>
+      <ErrorNotice
+        title="Couldn't analyze this portfolio"
+        error={error}
+        hint="A ticker without price history (a typo, or a delisted or very new listing) is the usual cause. Check the tickers above, or swap one for the same company on a major exchange."
+        onRetry={() => queries.forEach((q) => q.error && void q.refetch())}
+      />
     );
   }
 
@@ -101,7 +106,7 @@ export default function Dashboard({ holdings }: Props) {
         return skipped.length > 0 ? (
           <div className="rounded-2xl border border-amber-500/20 bg-amber-950/10 px-5 py-3 text-xs text-ink-2">
             <span className="font-medium text-amber-300">No market data: </span>
-            {skipped.join(", ")} - excluded from analysis. Try an equivalent ticker on Yahoo Finance.
+            {skipped.join(", ")} - excluded from analysis. Try the same company's ticker on a major exchange.
           </div>
         ) : null;
       })()}

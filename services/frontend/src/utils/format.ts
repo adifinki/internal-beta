@@ -74,3 +74,8 @@ export function fmtMultiple(value: number | null | undefined): string {
 export function titleize(key: string): string {
   return key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
+
+/** Share counts are shown and sent with at most 2 decimals (fractional shares are allowed). */
+export function roundShares(shares: number): number {
+  return Math.round(shares * 100) / 100;
+}

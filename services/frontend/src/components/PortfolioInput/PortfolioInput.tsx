@@ -185,6 +185,7 @@ export default function PortfolioInput({ holdings, onChange, collapsed = false }
         <div className="relative flex-1">
           <input
             ref={searchRef}
+            id="holding-search"
             autoFocus={holdings.length === 0}
             type="text"
             aria-label="Search ticker to add"

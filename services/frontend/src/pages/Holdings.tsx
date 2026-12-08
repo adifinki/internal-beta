@@ -2,10 +2,12 @@ import { Fragment, useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import type { Holding } from "../api/client";
 import { getTickerInfo, getCorrelation } from "../api/client";
+import { EmptyState } from "../components/States/States";
 import { fmtDollar, fmtDollarCompact, fmtPct, fmtNum } from "../utils/format";
 
 interface Props {
   holdings: Holding[];
+  onEditHoldings: () => void;
 }
 
 const COLORS = [
@@ -113,7 +115,7 @@ function DonutChart({ slices, total, size = 240, hovered, onHover }: {
   );
 }
 
-export default function Holdings({ holdings }: Props) {
+export default function Holdings({ holdings, onEditHoldings }: Props) {
   const [expandedTicker, setExpandedTicker] = useState<string | null>(null);
   const [hoveredTicker, setHoveredTicker] = useState<string | null>(null);
 
@@ -151,9 +153,11 @@ export default function Holdings({ holdings }: Props) {
 
   if (holdings.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center text-ink-3">
-        Add holdings above to see your portfolio.
-      </div>
+      <EmptyState
+        title="Start with what you own"
+        body="Search a ticker above, enter how many shares you hold and press Add. Your holdings stay in the link, so you can bookmark or share it."
+        action={{ label: "Add a holding", onClick: onEditHoldings }}
+      />
     );
   }
 

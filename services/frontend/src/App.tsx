@@ -6,6 +6,8 @@ import Dashboard from "./pages/Dashboard";
 import Analysis from "./pages/Analysis";
 import Screener from "./pages/Screener";
 import AppNav, { TABS } from "./components/AppNav/AppNav";
+import { roundShares } from "./utils/format";
+import CandidatePicker from "./components/CandidatePicker/CandidatePicker";
 import type { Tab } from "./components/AppNav/AppNav";
 
 const LS_KEY = "portfolio_saved";
@@ -49,6 +51,9 @@ export default function App() {
     return loadFromLocalStorage()?.holdings ?? [];
   });
   const [activeTab, setActiveTab] = useState<Tab>(() => parseTabFromUrl());
+  const [candidateTicker, setCandidateTicker] = useState(
+    () => new URLSearchParams(window.location.search).get("c")?.toUpperCase() ?? "",
+  );
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -58,9 +63,11 @@ export default function App() {
       params.set("h", holdings.map((h) => `${h.ticker}:${h.shares}`).join(","));
     }
     params.set("tab", activeTab);
+    if (candidateTicker) params.set("c", candidateTicker);
+    else params.delete("c");
     const qs = params.toString();
     window.history.replaceState({}, "", qs ? `?${qs}` : window.location.pathname);
-  }, [holdings, activeTab]);
+  }, [holdings, activeTab, candidateTicker]);
 
   const [hasSaved, setHasSaved] = useState(() => localStorage.getItem(LS_KEY) !== null);
   const [justSaved, setJustSaved] = useState(false);
@@ -69,7 +76,6 @@ export default function App() {
     const t = setTimeout(() => setJustSaved(false), 1800);
     return () => clearTimeout(t);
   }, [justSaved]);
-  const [candidateTicker, setCandidateTicker] = useState("");
   const [candidateShares, setCandidateShares] = useState<number | null>(null);
 
   function saveToLocalStorage() {
@@ -84,6 +90,12 @@ export default function App() {
     setHasSaved(false);
   }
 
+  /** Go to My portfolio and put the cursor in the ticker search. */
+  function editHoldings() {
+    setActiveTab("holdings");
+    requestAnimationFrame(() => document.getElementById("holding-search")?.focus());
+  }
+
   function handleAnalyzeTicker(ticker: string) {
     setCandidateTicker(ticker);
     setCandidateShares(null);
@@ -91,7 +103,7 @@ export default function App() {
   }
 
   const handleOptimalComputed = useCallback(
-    (shares: number) => { if (candidateShares === null) setCandidateShares(Math.max(1, Math.round(shares))); },
+    (shares: number) => { if (candidateShares === null) setCandidateShares(roundShares(shares)); },
     [candidateShares]
   );
 
@@ -153,9 +165,9 @@ export default function App() {
           aria-labelledby={`tab-bar-${activeTab}`}
           className="mt-8 fade-in"
         >
-          {activeTab === "holdings" && <Holdings holdings={holdings} />}
+          {activeTab === "holdings" && <Holdings holdings={holdings} onEditHoldings={editHoldings} />}
 
-          {activeTab === "dashboard" && <Dashboard holdings={holdings} />}
+          {activeTab === "dashboard" && <Dashboard holdings={holdings} onEditHoldings={editHoldings} />}
 
           {activeTab === "screener" && (
             <Screener onAnalyze={handleAnalyzeTicker} holdings={holdings} />
@@ -163,37 +175,12 @@ export default function App() {
 
           {activeTab === "candidate" && (
             <div className="space-y-6">
-              {/* Candidate input */}
-              <div className="glass-card">
-                <h2 className="section-title">Test a stock against your portfolio</h2>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                  <div className="flex-1">
-                    <label className="metric-label mb-1.5 block">Ticker</label>
-                    <input
-                      type="text"
-                      value={candidateTicker}
-                      onChange={(e) => { setCandidateTicker(e.target.value.toUpperCase()); setCandidateShares(null); }}
-                      placeholder="GOOGL"
-                      className="w-full rounded-xl bg-surface-2 border border-line px-4 py-2.5 text-sm text-ink-1 placeholder-ink-3 outline-none transition-all duration-200 focus:border-ink-4/60"
-                    />
-                  </div>
-                  <div className="w-full sm:w-36">
-                    <label className="metric-label mb-1.5 block">Shares to add</label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={candidateShares ?? ""}
-                      onChange={(e) => {
-                        const v = parseInt(e.target.value);
-                        setCandidateShares(isNaN(v) || v <= 0 ? null : v);
-                      }}
-                      placeholder="auto"
-                      className="w-full rounded-xl bg-surface-2 border border-line px-4 py-2.5 text-sm text-ink-1 placeholder-ink-3 outline-none transition-all duration-200 focus:border-ink-4/60 font-mono"
-                    />
-                  </div>
-                </div>
-              </div>
+              <CandidatePicker
+                ticker={candidateTicker}
+                onTickerChange={(t) => { setCandidateTicker(t); setCandidateShares(null); }}
+                shares={candidateShares}
+                onSharesChange={setCandidateShares}
+              />
 
               {/* Analysis results */}
               <Analysis

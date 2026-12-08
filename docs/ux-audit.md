@@ -49,11 +49,11 @@ Status: **fixed** (with the PR) or **open**.
 
 | # | Issue | Fix | Status |
 | --- | --- | --- | --- |
-| S1 | An unknown ticker shows "Error: 400 Bad Request" ([before](ux/before/flow-badticker-1440.png)); the server's own message ("Not enough tickers with sufficient price history") is thrown away. | Show the server's message and name the next step. | open |
-| S2 | Loading is a single grey line of text in a 256px empty box. | Skeleton blocks in the shape of the content. | open |
-| S3 | Empty states are grey sentences with no action ([before](ux/before/flow-empty-dashboard-1440.png)). | Short prompt plus a button that focuses the ticker search. | open |
-| S4 | Test a stock analyses on every keystroke: typing GOOGL fires G, GO, GOO, GOOG, GOOGL, each a heavy multi-ticker request that also feeds Yahoo rate limits (503 "provider busy"). | Ticker field uses the same search as holdings and analyses on pick or Enter. | open |
-| S5 | The 503 "provider busy" notice is amber text in a card, the same as other content. | Clear notice with retry countdown and a manual "Try again". | open |
+| S1 | An unknown ticker shows "Error: 400 Bad Request" ([before](ux/before/flow-badticker-1440.png)); the server's own message ("Not enough tickers with sufficient price history") is thrown away. | Show the server's message and name the next step. | fixed (#15) |
+| S2 | Loading is a single grey line of text in a 256px empty box. | Skeleton blocks in the shape of the content, with a line saying what is happening. | fixed (#15) |
+| S3 | Empty states are grey sentences with no action ([before](ux/before/flow-empty-dashboard-1440.png)). | Short prompt plus a button that focuses the ticker search. | fixed (#15) |
+| S4 | Test a stock analyses on every keystroke: typing GOOGL fires G, GO, GOO, GOOG, GOOGL, each a heavy multi-ticker request that also feeds Yahoo rate limits (503 "provider busy"). Then the suggested share count (for example 0.38) was rounded up to 1 and the whole analysis ran again for 1 share. | The ticker field searches as you type and analyses on pick, Enter or "Test" (one request instead of six); the suggested count is shown as is, with 2 decimals; the tested ticker is kept in the URL (`c=GOOGL`). | fixed (#15) |
+| S5 | The 503 "provider busy" notice is amber text in a card, the same as other content, and the screener's copy has no retry. | A distinct caution notice with an icon, "Trying again automatically" while the retry runs, then "Try again" (now on the screener too). | fixed (#15) |
 
 ## Forms, keyboard, contrast
 
@@ -68,5 +68,5 @@ No Hebrew text appears in the app, so there is no RTL work.
 ## Speed
 
 First load of My portfolio is quick (ticker info is cached). Analysis takes 2 to 4 seconds with nothing
-but "Loading portfolio analysis..." (S2). Test a stock takes about 5 seconds and repeats for each
-keystroke (S4).
+but "Loading portfolio analysis..." (S2). Test a stock takes about 5 seconds and repeated for each
+keystroke and once more after the share suggestion (S4); it now runs once.
