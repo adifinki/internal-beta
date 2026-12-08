@@ -8,7 +8,7 @@ interface Props {
 const PRIORITY_COLORS = {
   high: { dot: "bg-rose-400/70", border: "border-rose-500/20", bg: "bg-rose-950/10", label: "text-rose-400/80" },
   medium: { dot: "bg-amber-400/70", border: "border-amber-500/20", bg: "bg-amber-950/10", label: "text-amber-400/80" },
-  low: { dot: "bg-slate-400/50", border: "border-slate-500/20", bg: "bg-slate-900/20", label: "text-slate-500" },
+  low: { dot: "bg-slate-400/50", border: "border-slate-500/20", bg: "bg-slate-900/20", label: "text-ink-3" },
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -29,7 +29,7 @@ function getSource(type: string, evidence: Record<string, number | string | null
     return { label: "Lynch", color: "text-blue-400/70" };
   if (keys.some((k) => ["hhi", "sector_weight", "num_holdings", "portfolio_beta"].includes(k)) || type === "rebalance")
     return { label: "Bogle", color: "text-green-400/70" };
-  return { label: "Risk", color: "text-slate-500" };
+  return { label: "Risk", color: "text-ink-3" };
 }
 
 // Human-readable labels for evidence keys
@@ -81,11 +81,11 @@ export default function Recommendations({ recommendations }: Props) {
   return (
     <div className="glass-card">
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="section-title mb-0">Things to Consider</h2>
-        <div className="flex gap-3 text-xs text-slate-600">
+        <h2 className="section-title mb-0">Things to consider</h2>
+        <div className="flex gap-3 text-xs text-ink-3">
           {high.length > 0 && <span><span className="text-rose-400/80 font-semibold">{high.length}</span> high</span>}
           {medium.length > 0 && <span><span className="text-amber-400/80 font-semibold">{medium.length}</span> medium</span>}
-          {low.length > 0 && <span><span className="text-slate-500 font-semibold">{low.length}</span> low</span>}
+          {low.length > 0 && <span><span className="text-ink-3 font-semibold">{low.length}</span> low</span>}
         </div>
       </div>
 
@@ -113,19 +113,19 @@ export default function Recommendations({ recommendations }: Props) {
                 <div className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${colors.dot}`} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-sm font-bold text-slate-100">{rec.action}</span>
-                    <span className={`text-[10px] font-medium uppercase tracking-wider ${colors.label}`}>
+                    <span className="text-sm font-bold text-ink-1">{rec.action}</span>
+                    <span className={`text-xs font-medium ${colors.label}`}>
                       {TYPE_LABELS[rec.type] ?? rec.type}
                     </span>
                     {rec.ticker && (
-                      <span className="font-mono text-xs text-slate-400">{rec.ticker}</span>
+                      <span className="font-mono text-xs text-ink-2">{rec.ticker}</span>
                     )}
-                    <span className={`text-[10px] font-medium ${source.color}`}>{source.label}</span>
+                    <span className={`text-[11px] font-medium ${source.color}`}>{source.label}</span>
                   </div>
-                  <p className="text-xs leading-relaxed text-slate-400">{rec.reason}</p>
+                  <p className="text-xs leading-relaxed text-ink-2">{rec.reason}</p>
                 </div>
                 {hasEvidence && (
-                  <span className="shrink-0 text-slate-600 text-xs select-none">
+                  <span className="shrink-0 text-ink-3 text-xs select-none">
                     {isExpanded ? "▲" : "▼"}
                   </span>
                 )}
@@ -133,17 +133,17 @@ export default function Recommendations({ recommendations }: Props) {
 
               {/* Expanded evidence panel */}
               {isExpanded && hasEvidence && (
-                <div className="border-t border-white/[0.05] px-5 py-3 bg-black/[0.15]">
-                  <div className="mb-2 text-[10px] font-semibold tracking-wider text-slate-600">
+                <div className="border-t border-line px-5 py-3 bg-black/[0.15]">
+                  <div className="mb-2 text-[11px] font-semibold tracking-wider text-ink-3">
                     Evidence
                   </div>
                   <div className="flex flex-wrap gap-x-5 gap-y-1.5">
                     {evidenceEntries.map(([k, v]) => (
                       <div key={k} className="flex flex-col">
-                        <span className="text-[10px] text-slate-600">
+                        <span className="text-[11px] text-ink-3">
                           {EVIDENCE_LABELS[k] ?? k.replace(/_/g, " ")}
                         </span>
-                        <span className="font-mono text-xs text-slate-300">
+                        <span className="font-mono text-xs text-ink-2">
                           {formatEvidenceValue(k, v as number | string | null)}
                         </span>
                       </div>

@@ -101,7 +101,7 @@ const statusColors: Record<ThesisStatus, string> = {
   Strong: "text-green-400",
   Monitor: "text-yellow-400",
   Review: "text-orange-400",
-  "No data": "text-slate-500",
+  "No data": "text-ink-3",
   Broken: "text-red-400",
 };
 
@@ -356,9 +356,9 @@ function SortTh({
   const active = sortCol === col;
   return (
     <th className="pb-2 text-center font-medium">
-      <span className="cursor-pointer select-none hover:text-slate-200" onClick={() => onToggle(col)}>
+      <span className="cursor-pointer select-none hover:text-ink-1" onClick={() => onToggle(col)}>
         {label}
-        <span className="ml-1 text-slate-500">{active ? (sortDir === "desc" ? "↓" : "↑") : "↕"}</span>
+        <span className="ml-1 text-ink-3">{active ? (sortDir === "desc" ? "↓" : "↑") : "↕"}</span>
       </span>
       {children}
     </th>
@@ -404,12 +404,12 @@ function BadgeWithTooltip({
       </span>
       {pos && (
         <span
-          className="pointer-events-none fixed z-50 w-60 rounded-xl px-3 py-2 text-left text-[11px] leading-relaxed text-slate-300 shadow-xl"
+          className="pointer-events-none fixed z-50 w-60 rounded-xl px-3 py-2 text-left text-[11px] leading-relaxed text-ink-2 shadow-xl"
           style={{
             left: pos.x,
             top: pos.y,
             transform: "translateY(-100%) translateX(-50%)",
-            background: "#1a1d24",
+            background: "#252b35",
             border: "1px solid rgba(255,255,255,0.1)",
           }}
         >
@@ -456,7 +456,7 @@ export default function QualityDashboard({
   return (
     <div className="glass-card">
       <h2 className="section-title">
-        Quality Dashboard
+        Quality of your holdings
         <InfoTooltip metricKey="quality_section" />
       </h2>
 
@@ -466,7 +466,7 @@ export default function QualityDashboard({
           <div className="metric-label">
             Portfolio Quality <InfoTooltip metricKey="quality_section" />
           </div>
-          <div className="mt-1 text-2xl font-bold text-blue-400 gradient-text">
+          <div className="mt-1 text-2xl font-bold text-blue-400 text-ink-1">
             {portfolio_quality_score != null ? portfolio_quality_score.toFixed(0) : "--"}
           </div>
         </div>
@@ -474,7 +474,7 @@ export default function QualityDashboard({
           <div className="metric-label">
             Portfolio GARP <InfoTooltip metricKey="garp_section" />
           </div>
-          <div className="mt-1 text-2xl font-bold text-purple-400 gradient-text">
+          <div className="mt-1 text-2xl font-bold text-purple-400 text-ink-1">
             {portfolio_garp_score != null ? portfolio_garp_score.toFixed(0) : "--"}
           </div>
         </div>
@@ -484,7 +484,7 @@ export default function QualityDashboard({
       <div className="overflow-x-auto">
         <table className="min-w-[560px] w-full text-sm">
           <thead>
-            <tr className="border-b border-white/[0.06] text-[10px] font-medium tracking-wider text-slate-500">
+            <tr className="border-b border-line text-[11px] font-medium tracking-wider text-ink-3">
               <th className="w-20 pb-2 text-left font-medium">Ticker</th>
               <SortTh label="Quality" col="quality" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="quality_section" /></SortTh>
               <SortTh label="GARP" col="garp" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="garp_section" /></SortTh>
@@ -499,13 +499,13 @@ export default function QualityDashboard({
               const thesisReason = getThesisReason(h);
               const { reason: fitReason } = getPortfolioFit(h.ticker, h, mctr, weights, correlation_clusters, internal_betas);
               return (
-                <tr key={h.ticker} className="border-b border-white/[0.04] row-hover transition-colors">
-                  <td className="py-2 font-mono font-semibold text-slate-100">{h.ticker}</td>
+                <tr key={h.ticker} className="border-b border-line row-hover transition-colors">
+                  <td className="py-2 font-mono font-semibold text-ink-1">{h.ticker}</td>
                   <td className="py-2 text-center">
                     <BadgeWithTooltip
                       label={h.quality_score != null ? h.quality_score.toFixed(0) : "--"}
                       tooltip={getQualityHints(h)}
-                      colorClass={h.quality_score != null && h.quality_score >= 70 ? "text-green-400" : h.quality_score != null && h.quality_score >= 50 ? "text-yellow-400" : "text-slate-400"}
+                      colorClass={h.quality_score != null && h.quality_score >= 70 ? "text-green-400" : h.quality_score != null && h.quality_score >= 50 ? "text-yellow-400" : "text-ink-2"}
                       rgb={h.quality_score != null && h.quality_score >= 70 ? "74,222,128" : h.quality_score != null && h.quality_score >= 50 ? "250,204,21" : "148,163,184"}
                     />
                   </td>
@@ -513,11 +513,11 @@ export default function QualityDashboard({
                     <BadgeWithTooltip
                       label={h.garp_score != null ? h.garp_score.toFixed(0) : "--"}
                       tooltip={getGarpHints(h.garp_score)}
-                      colorClass={h.garp_score != null && h.garp_score >= 70 ? "text-purple-400" : h.garp_score != null && h.garp_score >= 50 ? "text-yellow-400" : "text-slate-400"}
+                      colorClass={h.garp_score != null && h.garp_score >= 70 ? "text-purple-400" : h.garp_score != null && h.garp_score >= 50 ? "text-yellow-400" : "text-ink-2"}
                       rgb={h.garp_score != null && h.garp_score >= 70 ? "196,181,253" : h.garp_score != null && h.garp_score >= 50 ? "250,204,21" : "148,163,184"}
                     />
                   </td>
-                  <td className="py-2 text-center font-mono text-slate-300">
+                  <td className="py-2 text-center font-mono text-ink-2">
                     {(() => {
                       const b = internal_betas?.[h.ticker];
                       if (b == null) return "--";

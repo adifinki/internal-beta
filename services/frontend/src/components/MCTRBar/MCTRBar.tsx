@@ -18,7 +18,7 @@ export default function MCTRBar({ mctr }: Props) {
   return (
     <div className="glass-card flex h-full flex-col">
       <h2 className="section-title mb-3">
-        Marginal Contribution to Risk
+        Where your risk comes from
         <InfoTooltip metricKey="mctr_section" />
       </h2>
       <ResponsiveContainer width="100%" height={Math.max(200, data.length * 36)}>

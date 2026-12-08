@@ -91,24 +91,24 @@ export default function SectorImpact({ holdings }: Props) {
 
   return (
     <div className="glass-card">
-      <h2 className="section-title mb-4">Scenario Analysis <InfoTooltip metricKey="scenario_analysis" /></h2>
+      <h2 className="section-title mb-4">What if a sector moves <InfoTooltip metricKey="scenario_analysis" /></h2>
 
       {/* Controls */}
       <div className="flex flex-wrap items-end gap-4 mb-5">
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider text-slate-500 block mb-1">What if</label>
+          <label className="text-xs font-medium text-ink-3 block mb-1">What if</label>
           <div className="relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="rounded-xl bg-[#1a1d24] border border-white/[0.04] px-4 py-2 text-sm text-slate-200 outline-none focus:border-white/[0.08] w-full text-left flex items-center justify-between"
+              className="rounded-xl bg-surface-3 border border-line px-4 py-2 text-sm text-ink-1 outline-none focus:border-ink-4/60 w-full text-left flex items-center justify-between"
             >
               <span>{FACTORS.find((f) => f.value === factor)?.label || factor}</span>
               <span className="text-xs">▼</span>
             </button>
             {isDropdownOpen && (
-              <div className="absolute top-full left-0 mt-1 w-64 bg-[#1a1d24] border border-white/[0.04] rounded-xl z-10 max-h-56 overflow-y-auto">
+              <div className="absolute top-full left-0 mt-1 w-64 bg-surface-3 border border-line rounded-xl z-10 max-h-56 overflow-y-auto">
                 <div className="py-1">
-                  <div className="px-3 py-2 text-[10px] font-medium uppercase tracking-wider text-slate-500 bg-white/[0.02]">
+                  <div className="px-3 py-2 text-xs font-medium text-ink-3 bg-surface-2">
                     Sectors
                   </div>
                   {FACTORS.filter((f) => f.group === "sector").map((f) => (
@@ -121,14 +121,14 @@ export default function SectorImpact({ holdings }: Props) {
                       }}
                       className={`w-full text-left px-4 py-2 text-sm transition-colors ${
                         factor === f.value
-                          ? "bg-white/[0.08] text-slate-100"
-                          : "text-slate-300 hover:bg-white/[0.04] hover:text-slate-100"
+                          ? "bg-surface-3 text-ink-1"
+                          : "text-ink-2 hover:bg-surface-2 hover:text-ink-1"
                       }`}
                     >
                       {f.label}
                     </button>
                   ))}
-                  <div className="px-3 py-2 text-[10px] font-medium uppercase tracking-wider text-slate-500 bg-white/[0.02] mt-1">
+                  <div className="px-3 py-2 text-xs font-medium text-ink-3 bg-surface-2 mt-1">
                     Macro
                   </div>
                   {FACTORS.filter((f) => f.group === "macro").map((f) => (
@@ -142,8 +142,8 @@ export default function SectorImpact({ holdings }: Props) {
                       }}
                       className={`w-full text-left px-4 py-2 text-sm transition-colors ${
                         factor === f.value
-                          ? "bg-white/[0.08] text-slate-100"
-                          : "text-slate-300 hover:bg-white/[0.04] hover:text-slate-100"
+                          ? "bg-surface-3 text-ink-1"
+                          : "text-ink-2 hover:bg-surface-2 hover:text-ink-1"
                       }`}
                     >
                       {f.label}
@@ -156,7 +156,7 @@ export default function SectorImpact({ holdings }: Props) {
         </div>
 
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider text-slate-500 block mb-1">
+          <label className="text-xs font-medium text-ink-3 block mb-1">
             {isRate ? "rate change" : "moves by"}
           </label>
           <div className="flex gap-1">
@@ -171,7 +171,7 @@ export default function SectorImpact({ holdings }: Props) {
                       ? c === "red"
                         ? "bg-red-500/15 border border-red-500/25 text-red-400"
                         : "bg-green-500/15 border border-green-500/25 text-green-400"
-                      : "bg-white/[0.03] border border-white/[0.04] text-slate-500 hover:text-slate-300"
+                      : "bg-surface-2 border border-line text-ink-3 hover:text-ink-2"
                   }`}
                 >
                   {p.label}
@@ -184,8 +184,8 @@ export default function SectorImpact({ holdings }: Props) {
 
       {/* Rate context note */}
       {isRate && (
-        <div className="mb-4 rounded-xl bg-white/[0.02] border border-white/[0.04] px-4 py-2.5 text-xs text-slate-500">
-          Using <span className="font-mono text-slate-400">TLT</span> (20+ Year Treasury Bond ETF) as proxy.
+        <div className="mb-4 rounded-xl bg-surface-2 border border-line px-4 py-2.5 text-xs text-ink-3">
+          Using <span className="font-mono text-ink-2">TLT</span> (20+ Year Treasury Bond ETF) as proxy.
           {rawMove < 0
             ? ` Rates rising ${Math.abs(rawMove)}bp ≈ TLT falling ${Math.abs(apiMove * 100).toFixed(0)}%.`
             : ` Rates falling ${rawMove}bp ≈ TLT rising ${(apiMove * 100).toFixed(0)}%.`}
@@ -195,7 +195,7 @@ export default function SectorImpact({ holdings }: Props) {
       {/* Loading */}
       {query.isLoading && (
         <div className="flex h-32 items-center justify-center">
-          <svg className="h-5 w-5 animate-spin text-slate-500" viewBox="0 0 24 24" fill="none">
+          <svg className="h-5 w-5 animate-spin text-ink-3" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
@@ -227,7 +227,7 @@ export default function SectorImpact({ holdings }: Props) {
           {/* Affected holdings */}
           {data.affected_holdings.length > 0 && (
             <div>
-              <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-2 text-xs font-medium text-ink-3">
                 {isRate ? "Most sensitive" : "Exposed"} ({data.affected_holdings.length})
               </div>
               <div className="space-y-1.5">
@@ -249,21 +249,21 @@ export default function SectorImpact({ holdings }: Props) {
           {/* Unaffected holdings */}
           {data.unaffected_holdings.length > 0 && (
             <div>
-              <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-2 text-xs font-medium text-ink-3">
                 {isRate ? "Less sensitive" : "Not directly exposed"} ({data.unaffected_holdings.length})
               </div>
               <div className="space-y-1.5">
                 {data.unaffected_holdings.map((h) => (
                   <div
                     key={h.ticker}
-                    className="flex items-center justify-between rounded-xl bg-white/[0.02] border border-white/[0.04] px-4 py-2.5"
+                    className="flex items-center justify-between rounded-xl bg-surface-2 border border-line px-4 py-2.5"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm font-semibold text-slate-200">{h.ticker}</span>
-                      <span className="text-xs text-slate-500">{h.sector}</span>
+                      <span className="font-mono text-sm font-semibold text-ink-1">{h.ticker}</span>
+                      <span className="text-xs text-ink-3">{h.sector}</span>
                     </div>
-                    <div className="text-right text-xs text-slate-500">
-                      Corr to {proxyLabel}: <span className="font-mono text-slate-400">{h.correlation_to_sector.toFixed(2)}</span>
+                    <div className="text-right text-xs text-ink-3">
+                      Corr to {proxyLabel}: <span className="font-mono text-ink-2">{h.correlation_to_sector.toFixed(2)}</span>
                     </div>
                   </div>
                 ))}
@@ -281,13 +281,13 @@ function SummaryCard({ label, value, sub, negative }: {
 }) {
   return (
     <div className={`flex-1 rounded-2xl border px-5 py-4 ${
-      negative ? "border-red-500/15 bg-red-950/10" : "border-white/[0.04] bg-white/[0.02]"
+      negative ? "border-red-500/15 bg-red-950/10" : "border-line bg-surface-2"
     }`}>
-      <div className="text-[10px] font-medium uppercase tracking-wider text-slate-500">{label}</div>
-      <div className={`mt-1 text-xl font-semibold font-mono ${negative ? "text-red-400" : "text-slate-100"}`}>
+      <div className="text-xs font-medium text-ink-3">{label}</div>
+      <div className={`mt-1 text-xl font-semibold font-mono ${negative ? "text-red-400" : "text-ink-1"}`}>
         {value}
       </div>
-      <div className="mt-0.5 text-xs text-slate-500">{sub}</div>
+      <div className="mt-0.5 text-xs text-ink-3">{sub}</div>
     </div>
   );
 }
@@ -300,15 +300,15 @@ function HoldingRow({ ticker, weight, impact, impactDollar, detail, negative }: 
       negative ? "border-red-500/10 bg-red-950/5" : "border-green-500/10 bg-green-950/5"
     }`}>
       <div className="flex items-center gap-3">
-        <span className="font-mono text-sm font-semibold text-slate-200">{ticker}</span>
-        <span className="text-xs text-slate-500">{fmtPct(weight)} weight</span>
-        <span className="text-xs text-slate-600">{detail}</span>
+        <span className="font-mono text-sm font-semibold text-ink-1">{ticker}</span>
+        <span className="text-xs text-ink-3">{fmtPct(weight)} weight</span>
+        <span className="text-xs text-ink-3">{detail}</span>
       </div>
       <div className="text-right">
         <span className={`font-mono text-sm font-semibold ${negative ? "text-red-400" : "text-green-400"}`}>
           {fmtPct(impact)}
         </span>
-        <span className="ml-2 font-mono text-xs text-slate-500">
+        <span className="ml-2 font-mono text-xs text-ink-3">
           {fmtDollar(impactDollar)}
         </span>
       </div>

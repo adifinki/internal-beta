@@ -63,7 +63,7 @@ export default function Analysis({ holdings, candidateTicker, sharesOverride, on
 
   if (!enabled) {
     return (
-      <div className="flex h-64 items-center justify-center text-slate-600">
+      <div className="flex h-64 items-center justify-center text-ink-3">
         Enter a candidate ticker to analyze.
       </div>
     );
@@ -75,7 +75,7 @@ export default function Analysis({ holdings, candidateTicker, sharesOverride, on
         {isDataProviderBusy(query.failureReason) ? (
           <DataProviderBusy retrying />
         ) : (
-          <div className="text-sm text-slate-500">
+          <div className="text-sm text-ink-3">
             {sharesOverride != null ? "Recalculating..." : "Computing optimal allocation..."}
           </div>
         )}

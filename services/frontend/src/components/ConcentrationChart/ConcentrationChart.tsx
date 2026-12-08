@@ -25,7 +25,7 @@ function toEntries(record: Record<string, number>) {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#1a1d24",
+  backgroundColor: "#252b35",
   border: "1px solid rgba(255,255,255,0.12)",
   borderRadius: 10,
   fontSize: 12,
@@ -37,7 +37,7 @@ function PieLegend({ entries, colors }: { entries: { name: string; value: number
   return (
     <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1">
       {entries.map((e, i) => (
-        <span key={e.name} className="flex items-center gap-1 text-[10px] text-slate-400">
+        <span key={e.name} className="flex items-center gap-1 text-[11px] text-ink-2">
           <span
             className="inline-block h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: colors[i % colors.length] }}
@@ -62,7 +62,7 @@ export default function ConcentrationChart({ concentration }: Props) {
       <div className="grid flex-1 grid-cols-2 gap-4">
         {/* Sectors */}
         <div className="flex flex-col items-center">
-          <h3 className="mb-1 text-xs font-medium text-slate-400">Sectors</h3>
+          <h3 className="mb-1 text-xs font-medium text-ink-2">Sectors</h3>
           <ResponsiveContainer width="100%" height={180}>
             <PieChart>
               <Pie
@@ -92,7 +92,7 @@ export default function ConcentrationChart({ concentration }: Props) {
 
         {/* Countries */}
         <div className="flex flex-col items-center">
-          <h3 className="mb-1 text-xs font-medium text-slate-400">Countries</h3>
+          <h3 className="mb-1 text-xs font-medium text-ink-2">Countries</h3>
           <ResponsiveContainer width="100%" height={180}>
             <PieChart>
               <Pie
@@ -124,13 +124,13 @@ export default function ConcentrationChart({ concentration }: Props) {
       {/* HHI + Top Holding */}
       <div className="mt-4 flex justify-center gap-8 text-sm">
         <div className="text-center">
-          <span className="text-slate-400">HHI <InfoTooltip metricKey="hhi" />: </span>
-          <span className="font-semibold text-slate-100">{(concentration.hhi * 10000).toFixed(0)}</span>
-          <span className="ml-1 text-xs text-slate-500">(10k = concentrated)</span>
+          <span className="text-ink-2">HHI <InfoTooltip metricKey="hhi" />: </span>
+          <span className="font-semibold text-ink-1">{(concentration.hhi * 10000).toFixed(0)}</span>
+          <span className="ml-1 text-xs text-ink-3">(10k = concentrated)</span>
         </div>
         <div className="text-center">
-          <span className="text-slate-400">Top Holding <InfoTooltip metricKey="top_holding" />: </span>
-          <span className="font-semibold text-slate-100">
+          <span className="text-ink-2">Top Holding <InfoTooltip metricKey="top_holding" />: </span>
+          <span className="font-semibold text-ink-1">
             {(concentration.top_holding_pct * 100).toFixed(1)}%
           </span>
         </div>

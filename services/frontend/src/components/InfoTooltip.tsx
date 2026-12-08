@@ -246,14 +246,14 @@ export default function InfoTooltip({ metricKey }: Props) {
             backdropFilter: 'blur(20px)',
             border: '1px solid rgba(255,255,255,0.05)',
           }}
-          className="rounded-2xl p-4 text-xs leading-relaxed text-slate-400 shadow-2xl tooltip-enter"
+          className="rounded-2xl p-4 text-xs leading-relaxed text-ink-2 shadow-2xl tooltip-enter"
         >
-          <p className="font-medium text-slate-300">{info.desc}</p>
-          <p className="mt-2 text-slate-500">
-            <span className="font-medium text-slate-400">Range:</span> {info.range}
+          <p className="font-medium text-ink-2">{info.desc}</p>
+          <p className="mt-2 text-ink-3">
+            <span className="font-medium text-ink-2">Range:</span> {info.range}
           </p>
-          <p className="mt-1 text-slate-500">
-            <span className="font-medium text-slate-400">How to use:</span> {info.use}
+          <p className="mt-1 text-ink-3">
+            <span className="font-medium text-ink-2">How to use:</span> {info.use}
           </p>
           <div
             className={`absolute left-1/2 -translate-x-1/2 border-4 border-transparent ${
@@ -275,7 +275,7 @@ export default function InfoTooltip({ metricKey }: Props) {
     >
       <span
         ref={iconRef}
-        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/[0.04] text-[9px] font-medium text-slate-600 hover:bg-white/[0.06] hover:text-slate-400 transition-all duration-200"
+        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-surface-2 text-[11px] font-medium text-ink-3 hover:bg-surface-3 hover:text-ink-2 transition-all duration-200"
       >
         i
       </span>
