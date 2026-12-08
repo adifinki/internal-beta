@@ -97,6 +97,20 @@ body {
   color: rgb(var(--ink-3));
 }
 
+/* ── Horizontal scroller for wide tables: fades the right edge on small screens
+   so it is clear there is more to the side. ── */
+.scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 767px) {
+  .scroll-x {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 20px;
+  }
+}
+
 /* ── Badge ── */
 .badge-bordered {
   font-size: 10px;

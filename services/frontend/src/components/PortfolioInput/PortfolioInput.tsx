@@ -5,13 +5,16 @@ import { useTickerSearch } from "../../hooks/useTickerSearch";
 interface PortfolioInputProps {
   holdings: Holding[];
   onChange: (holdings: Holding[]) => void;
+  /** Start folded to a one-line summary (used outside the My portfolio tab). */
+  collapsed?: boolean;
 }
 
-export default function PortfolioInput({ holdings, onChange }: PortfolioInputProps) {
+export default function PortfolioInput({ holdings, onChange, collapsed = false }: PortfolioInputProps) {
   const [query, setQuery] = useState("");
   const [selectedTicker, setSelectedTicker] = useState("");
   const [shares, setShares] = useState(0);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(!collapsed);
+  useEffect(() => setExpanded(!collapsed), [collapsed]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -90,9 +93,6 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
     if (e.key === "Enter") {
       e.preventDefault();
       addHolding();
-    } else if (e.key === "Tab" && !e.shiftKey) {
-      e.preventDefault();
-      buttonRef.current?.focus();
     }
   }
 
@@ -115,26 +115,32 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
 
   return (
     <div className="glass-card">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="section-title mb-0">Your holdings</h2>
-        <div className="flex items-center gap-3">
+      <div className={`flex items-center justify-between gap-3 ${expanded || holdings.length === 0 ? "mb-3" : ""}`}>
+        <div className="flex min-w-0 items-baseline gap-3">
+          <h2 className="section-title mb-0 shrink-0">Your holdings</h2>
           {!expanded && holdings.length > 0 && (
-            <span className="text-[11px] text-ink-3">
-              {holdings.length} holding{holdings.length !== 1 ? "s" : ""}
-            </span>
+            <p className="truncate font-mono text-xs text-ink-3">
+              {holdings.map((h) => `${h.ticker} ${h.shares}`).join(", ")}
+            </p>
           )}
-          <span className="hidden text-[11px] text-ink-3 sm:inline">Min 2 tickers for analysis</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {holdings.length < 2 && (
+            <span className="text-xs text-ink-3">Add at least 2 to analyze</span>
+          )}
           {holdings.length > 0 && (
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3 transition-colors hover:text-ink-2"
+              aria-expanded={expanded}
+              className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-xs text-ink-2 transition-colors hover:text-ink-1"
             >
-              {expanded ? "Hide" : "Edit"}
+              {expanded ? "Done" : "Edit"}
               <svg
                 width="12"
                 height="12"
                 viewBox="0 0 12 12"
                 fill="none"
+                aria-hidden="true"
                 className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
               >
                 <path d="M3 4.5l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -156,12 +162,14 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
                 type="number"
                 min={1}
                 value={h.shares}
+                aria-label={`${h.ticker} shares`}
                 onChange={(e) => updateShares(h.ticker, Number(e.target.value))}
                 className="w-10 bg-transparent text-center font-mono text-xs text-ink-2 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 onClick={() => removeHolding(h.ticker)}
-                className="rounded p-0.5 text-ink-3 transition-colors hover:text-red-400"
+                aria-label={`Remove ${h.ticker}`}
+                className="rounded p-1 text-ink-3 transition-colors hover:text-red-400"
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -172,12 +180,14 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
         </div>
       )}
 
-      <div className="flex items-center gap-1.5">
+      {(expanded || holdings.length === 0) && (
+      <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <input
             ref={searchRef}
-            autoFocus
+            autoFocus={holdings.length === 0}
             type="text"
+            aria-label="Search ticker to add"
             value={query}
             onChange={(e) => {
               const v = e.target.value.toUpperCase();
@@ -192,7 +202,7 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
               }
             }}
             placeholder="Search ticker…"
-            className="w-full rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-xs text-ink-1 placeholder-ink-3 outline-none transition-colors focus:border-ink-4/60"
+            className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-sm text-ink-1 placeholder-ink-3 outline-none transition-colors focus:border-ink-4/60"
           />
 
           {dropdownOpen && results.length > 0 && (
@@ -212,9 +222,9 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
                     i === activeIndex ? "bg-surface-3" : "hover:bg-surface-2"
                   }`}
                 >
-                  <span className="font-mono text-xs font-bold text-ink-1">{r.symbol}</span>
+                  <span className="font-mono text-sm font-semibold text-ink-1">{r.symbol}</span>
                   <span className="ml-2 truncate text-[11px] text-ink-3">
-                    {r.name} · {r.exchange}
+                    {r.name}, {r.exchange}
                   </span>
                 </button>
               ))}
@@ -229,19 +239,21 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
           value={shares || ""}
           onChange={(e) => setShares(Number(e.target.value))}
           onKeyDown={handleQtyKeyDown}
-          placeholder="Qty"
-          className="w-14 rounded-lg border border-line bg-surface-2 px-2 py-1.5 text-center text-xs text-ink-1 placeholder-ink-3 outline-none transition-colors focus:border-ink-4/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          placeholder="Shares"
+          aria-label="Shares"
+          className="w-20 rounded-lg border border-line bg-surface-2 px-2 py-2.5 text-center text-sm text-ink-1 placeholder-ink-3 outline-none transition-colors focus:border-ink-4/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
 
         <button
           ref={buttonRef}
           onClick={addHolding}
           disabled={!canAdd}
-          className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-xs text-ink-3 transition-colors hover:border-ink-4/60 hover:text-ink-1 disabled:opacity-30"
+          className="rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-surface-0 transition-colors hover:bg-accent/90 disabled:bg-surface-3 disabled:text-ink-4"
         >
-          +
+          Add
         </button>
       </div>
+      )}
     </div>
   );
 }

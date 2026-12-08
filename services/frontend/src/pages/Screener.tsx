@@ -31,6 +31,21 @@ function ScoreBar({ value }: { value: number }) {
   );
 }
 
+function MiniStat({ label, value }: { label: string; value: number }) {
+  const color = value >= 70 ? "bg-emerald-600" : value >= 40 ? "bg-amber-600" : "bg-red-700";
+  return (
+    <div>
+      <dt className="text-ink-3">{label}</dt>
+      <dd className="flex items-center gap-1.5">
+        <span className="font-mono text-ink-1">{value.toFixed(0)}</span>
+        <span className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
+          <span className={`block h-full rounded-full ${color}`} style={{ width: `${value}%` }} />
+        </span>
+      </dd>
+    </div>
+  );
+}
+
 function n(v: unknown): number | null {
   if (v == null) return null;
   const x = Number(v);
@@ -73,11 +88,7 @@ function TickerDetail({ ticker, onAnalyze }: { ticker: string; onAnalyze: (t: st
   });
 
   if (isLoading) {
-    return (
-      <td colSpan={99} className="px-4 py-4 text-xs text-ink-2">
-        Loading {ticker}…
-      </td>
-    );
+    return <div className="px-4 py-4 text-xs text-ink-2">Loading {ticker}…</div>;
   }
 
   if (!data) return null;
@@ -86,9 +97,8 @@ function TickerDetail({ ticker, onAnalyze }: { ticker: string; onAnalyze: (t: st
   const summary = data.longBusinessSummary as string | undefined;
 
   return (
-    <td colSpan={99} className="p-0">
-      <div className="px-4 pb-5 pt-4" style={{ maxWidth: 0, minWidth: "100%" }}>
-        <div className="mb-3 flex items-start justify-between gap-4">
+      <div className="px-3 pb-5 pt-4 sm:px-4">
+        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0">
             <span className="text-sm font-semibold text-ink-1">{name}</span>
             {data.industry != null ? (
@@ -99,10 +109,10 @@ function TickerDetail({ ticker, onAnalyze }: { ticker: string; onAnalyze: (t: st
             )}
           </div>
           <button
-            className="shrink-0 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
+            className="shrink-0 self-start rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-surface-0 hover:bg-accent/90"
             onClick={() => onAnalyze(ticker)}
           >
-            Analyze as candidate →
+            Test against my portfolio
           </button>
         </div>
 
@@ -145,7 +155,6 @@ function TickerDetail({ ticker, onAnalyze }: { ticker: string; onAnalyze: (t: st
           />
         </div>
       </div>
-    </td>
   );
 }
 
@@ -246,16 +255,18 @@ export default function Screener({ onAnalyze, holdings }: Props) {
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value.toUpperCase())}
           placeholder="Search ticker..."
-          className="w-40 rounded-xl bg-surface-2 border border-line px-4 py-2 text-sm text-ink-1 placeholder-ink-3 outline-none transition-all duration-200 focus:border-ink-4/60"
+          aria-label="Filter by ticker"
+          className="w-full rounded-xl bg-surface-2 border border-line px-4 py-2 text-sm sm:w-40 text-ink-1 placeholder-ink-3 outline-none transition-all duration-200 focus:border-ink-4/60"
         />
 
         <select
+          aria-label="Sector"
           value={sectorFilter}
           onChange={(e) => setSectorFilter(e.target.value)}
           className="rounded-xl bg-surface-2 border border-line px-4 py-2 text-sm text-ink-2 outline-none transition-all duration-200 focus:border-ink-4/60"
@@ -263,9 +274,28 @@ export default function Screener({ onAnalyze, holdings }: Props) {
           {sectors.map((s) => <option key={s}>{s}</option>)}
         </select>
 
+        <select
+          aria-label="Sort by"
+          value={`${sortKey}:${sortDir}`}
+          onChange={(e) => {
+            const [k, d] = e.target.value.split(":");
+            setSortKey(k as SortKey);
+            setSortDir(d as "asc" | "desc");
+          }}
+          className="rounded-xl bg-surface-2 border border-line px-4 py-2 text-sm text-ink-2 md:hidden"
+        >
+          <option value="garp_score:desc">Sort: GARP</option>
+          <option value="cheap_quality_score:desc">Sort: cheap quality</option>
+          <option value="quality_score:desc">Sort: quality</option>
+          <option value="forward_pe:asc">Sort: lowest Fwd P/E</option>
+          {hasPortfolio && <option value="internal_beta:asc">Sort: lowest beta</option>}
+          {hasPortfolio && <option value="portfolio_fit:desc">Sort: portfolio fit</option>}
+        </select>
+
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-ink-3">Min quality</span>
+          <label htmlFor="min-quality" className="text-xs text-ink-3">Min quality</label>
           <input
+            id="min-quality"
             type="number"
             min={0}
             max={100}
@@ -278,8 +308,8 @@ export default function Screener({ onAnalyze, holdings }: Props) {
 
       {/* Table */}
       <div className="glass-card">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="section-title">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h2 className="section-title mb-0">
             Quality stocks at fair prices
             <InfoTooltip metricKey="cheap_quality_screener" />
           </h2>
@@ -309,7 +339,7 @@ export default function Screener({ onAnalyze, holdings }: Props) {
                 }}
                 className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3 transition-colors hover:text-ink-2"
               >
-                ↓ CSV
+                Download CSV
               </button>
             )}
           </div>
@@ -368,7 +398,55 @@ export default function Screener({ onAnalyze, holdings }: Props) {
         )}
 
         {screener.data && filtered.length > 0 && (
-          <div className="overflow-x-auto">
+          <ul className="divide-y divide-line md:hidden">
+            {filtered.map((row) => {
+              const isExpanded = expandedTicker === row.ticker;
+              const beta = betaMap[row.ticker]?.internal_beta;
+              const fit = portfolioFitMap[row.ticker];
+              return (
+                <li key={row.ticker} className="py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <button
+                      className="min-w-0 flex-1 text-left"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedTicker(isExpanded ? null : row.ticker)}
+                    >
+                      <span className="font-mono text-[15px] font-semibold text-ink-1">{row.ticker}</span>
+                      {row.quality_score >= 70 && row.garp_score >= 65 && (
+                        <span className="ml-1 text-xs text-caution" title="Quality 70+ and GARP 65+">★</span>
+                      )}
+                      <span className="ml-2 text-xs text-ink-3">{row.sector ?? "-"}</span>
+                    </button>
+                    <button
+                      className="shrink-0 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs text-accent"
+                      onClick={() => onAnalyze(row.ticker)}
+                    >
+                      Test
+                    </button>
+                  </div>
+                  <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1.5 text-xs">
+                    <MiniStat label="Cheap quality" value={row.cheap_quality_score} />
+                    <MiniStat label="Quality" value={row.quality_score} />
+                    <MiniStat label="GARP" value={row.garp_score} />
+                    <div><dt className="text-ink-3">Fwd P/E</dt><dd className="font-mono text-ink-1">{row.forward_pe != null ? row.forward_pe.toFixed(1) : "-"}</dd></div>
+                    {hasPortfolio && (
+                      <div><dt className="text-ink-3">Int. beta</dt><dd className={`font-mono ${beta == null ? "text-ink-3" : beta < 0.5 ? "text-gain" : beta < 1.2 ? "text-ink-1" : "text-loss"}`}>{beta != null ? fmtNum(beta, 2) : "-"}</dd></div>
+                    )}
+                    {hasPortfolio && fit != null && <MiniStat label="Portfolio fit" value={fit} />}
+                  </dl>
+                  {isExpanded && (
+                    <div className="mt-2 rounded-xl bg-surface-2">
+                      <TickerDetail ticker={row.ticker} onAnalyze={onAnalyze} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {screener.data && filtered.length > 0 && (
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-line text-[11px] font-medium tracking-wider text-ink-3">
@@ -438,16 +516,20 @@ export default function Screener({ onAnalyze, holdings }: Props) {
                         )}
                         <td className="py-2.5 text-right">
                           <button
-                            className="rounded-lg bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-xs text-blue-400 hover:bg-blue-500/20"
+                            className="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-accent hover:bg-accent/20"
                             onClick={(e) => { e.stopPropagation(); onAnalyze(row.ticker); }}
                           >
-                            Analyze →
+                            Test
                           </button>
                         </td>
                       </tr>
                       {isExpanded && (
                         <tr className="border-b border-line bg-surface-2">
-                          <TickerDetail ticker={row.ticker} onAnalyze={onAnalyze} />
+                          <td colSpan={99} className="p-0">
+                            <div style={{ maxWidth: 0, minWidth: "100%" }}>
+                              <TickerDetail ticker={row.ticker} onAnalyze={onAnalyze} />
+                            </div>
+                          </td>
                         </tr>
                       )}
                     </Fragment>

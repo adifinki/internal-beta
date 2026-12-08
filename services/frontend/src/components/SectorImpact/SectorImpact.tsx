@@ -157,16 +157,17 @@ export default function SectorImpact({ holdings }: Props) {
 
         <div>
           <label className="text-xs font-medium text-ink-3 block mb-1">
-            {isRate ? "rate change" : "moves by"}
+            {isRate ? "Rate change" : "Moves by"}
           </label>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1" role="group">
             {presets.map((p) => {
               const c = presetColor(p);
               return (
                 <button
                   key={p.label}
                   onClick={() => setRawMove(p.move)}
-                  className={`rounded-lg px-3 py-2 text-xs font-mono transition-colors ${
+                  aria-pressed={isActive(p)}
+                  className={`rounded-lg px-2.5 py-2 sm:px-3 text-xs font-mono transition-colors ${
                     isActive(p)
                       ? c === "red"
                         ? "bg-red-500/15 border border-red-500/25 text-red-400"
@@ -208,13 +209,13 @@ export default function SectorImpact({ holdings }: Props) {
           {/* Impact summary */}
           <div className="flex gap-4">
             <SummaryCard
-              label="Portfolio Impact"
+              label="Portfolio impact"
               value={fmtPct(data.portfolio_exposure.projected_portfolio_impact)}
               sub={fmtDollar(data.portfolio_exposure.projected_dollar_impact)}
               negative={impactIsNeg}
             />
             <SummaryCard
-              label={isRate ? "Rate Sensitivity" : `${factor} Weight`}
+              label={isRate ? "Rate sensitivity" : `${factor} weight`}
               value={isRate
                 ? `β ${data.portfolio_exposure.portfolio_beta_to_sector.toFixed(2)}`
                 : fmtPct(data.portfolio_exposure.sector_weight)}

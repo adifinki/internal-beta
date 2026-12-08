@@ -108,16 +108,16 @@ export default function Dashboard({ holdings }: Props) {
 
       {/* Top metrics row */}
       {analysis && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
           {Object.entries(analysis.risk)
             .filter(([key]) => !key.includes("drawdown") && key !== "recovery_days" && key !== "sortino_reliable" && key !== "var_95" && key !== "cvar_95" && key !== "sortino")
             .map(([key, value]) => (
-              <div key={key} className="glass-card glass-card-hover px-4 py-5">
-                <div className="metric-label">
+              <div key={key} className="rounded-2xl border border-line bg-surface-1 px-3 py-3 sm:px-5 sm:py-4">
+                <div className="metric-label flex flex-wrap items-center">
                   {RISK_LABELS[key] ?? titleize(key)}
                   <InfoTooltip metricKey={key} />
                 </div>
-                <div className="mt-3 text-[22px] font-medium tracking-tight text-ink-1">
+                <div className="mt-1.5 font-mono text-lg font-medium text-ink-1 sm:text-[22px]">
                   {fmtMetric(key, value)}
                 </div>
               </div>
@@ -126,13 +126,13 @@ export default function Dashboard({ holdings }: Props) {
       )}
 
       {/* MCTR + Correlation row */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {analysis && <MCTRBar mctr={analysis.mctr} />}
         {correlation && <CorrelationMatrix data={correlation} />}
       </div>
 
       {/* Efficient Frontier + Concentration row */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {profile && <EfficientFrontier frontier={profile.frontier} />}
         {profile && <ConcentrationChart concentration={profile.concentration} />}
       </div>
