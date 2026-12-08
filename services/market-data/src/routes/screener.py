@@ -15,17 +15,15 @@ from src.dependencies import get_redis_client
 from src.domain.quality import garp_score, quality_score
 from src.domain.screener import cheap_quality_score, screen_universe
 from src.infrastructure.redis_cache import (
-    INFO_TTL,
     cache_get,
     cache_set,
-    get_info_cache_key,
     get_quality_cache_key,
 )
-from src.infrastructure.yfinance_adapter import (
-    fetch_balance_sheet,
-    fetch_cashflow,
-    fetch_financials,
-    fetch_ticker_info,
+from src.routes.tickers import (
+    get_balance_sheet_cached,
+    get_cashflow_cached,
+    get_financials_cached,
+    get_info_cached,
 )
 
 logger = logging.getLogger(__name__)
@@ -77,21 +75,10 @@ def _load_universes(names: list[str]) -> list[str]:
     return result
 
 
-async def _get_info_cached_local(ticker: str, redis: Redis) -> dict[str, Any]:
-    """Cache-aware info fetch for the screener — checks Redis before hitting yfinance."""
-    cache_key = get_info_cache_key(ticker)
-    cached = await cache_get(redis, cache_key)
-    if cached is not None:
-        return cast(dict[str, Any], json.loads(cached))
-    info = await fetch_ticker_info(ticker)
-    await cache_set(redis, cache_key, json.dumps(info), ttl=INFO_TTL)
-    return info
-
-
 async def _fetch_info_single(ticker: str, redis: Redis) -> dict[str, Any] | None:
     """Fetch ticker info with cache. Returns None on failure."""
     try:
-        return await _get_info_cached_local(ticker, redis)
+        return await get_info_cached(ticker, redis)
     except Exception:
         logger.warning("Failed to fetch info for %s", ticker, exc_info=True)
         return None
@@ -105,10 +92,12 @@ async def _fetch_quality_single(ticker: str, redis: Redis) -> dict[str, Any] | N
         return cast(dict[str, Any], json.loads(cached))
 
     try:
-        info = await _get_info_cached_local(ticker, redis)
-        fin = await fetch_financials(ticker)
-        bs = await fetch_balance_sheet(ticker)
-        cf = await fetch_cashflow(ticker)
+        info = await get_info_cached(ticker, redis)
+        # Cached per ticker, so a repeat screen (or /quality on the same
+        # ticker) does not ask Yahoo for the statements again.
+        fin = await get_financials_cached(ticker, redis)
+        bs = await get_balance_sheet_cached(ticker, redis)
+        cf = await get_cashflow_cached(ticker, redis)
 
         result: dict[str, Any] = {
             "ticker": ticker,
