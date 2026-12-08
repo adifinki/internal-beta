@@ -63,13 +63,13 @@ export default function CorrelationMatrix({ data }: Props) {
         How your holdings move together
         <InfoTooltip metricKey="correlation_matrix" />
       </h2>
-      <div className="flex-1 overflow-x-auto">
-        <table className="text-sm" style={{ minWidth: "max-content", margin: tickers.length <= 5 ? "0 auto" : undefined }}>
+      <div className="scroll-x flex-1">
+        <table className="text-xs sm:text-sm" style={{ minWidth: "max-content", margin: tickers.length <= 5 ? "0 auto" : undefined }}>
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-surface-0 p-2" />
+              <th className="sticky left-0 z-10 bg-surface-1 p-2" />
               {tickers.map((t) => (
-                <th key={t} className="px-3 pb-3 font-mono font-medium text-ink-2 text-center">
+                <th key={t} className="px-1.5 pb-3 font-mono font-medium sm:px-3 text-ink-2 text-center">
                   {t}
                 </th>
               ))}
@@ -78,14 +78,14 @@ export default function CorrelationMatrix({ data }: Props) {
           <tbody>
             {tickers.map((row) => (
               <tr key={row}>
-                <td className="sticky left-0 z-10 bg-surface-0 pr-4 py-2 font-mono font-medium text-ink-2 text-right">{row}</td>
+                <td className="sticky left-0 z-10 bg-surface-1 pr-2 py-2 sm:pr-4 font-mono font-medium text-ink-2 text-right">{row}</td>
                 {tickers.map((col) => {
                   const val = matrix[row]?.[col] ?? 0;
                   const diag = row === col;
                   return (
                     <td
                       key={col}
-                      className="px-3 py-2.5 text-center font-mono rounded-lg"
+                      className="px-1.5 py-2 text-center font-mono rounded-lg sm:px-3 sm:py-2.5"
                       style={correlationStyle(val, diag)}
                     >
                       {val.toFixed(2)}

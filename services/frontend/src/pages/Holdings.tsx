@@ -103,10 +103,10 @@ function DonutChart({ slices, total, size = 240, hovered, onHover }: {
       <circle cx={cx} cy={cy} r={innerR - 2} fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth={1} />
 
       {/* Center text */}
-      <text x={cx} y={cy - 10} textAnchor="middle" fill="#8a94a3" fontSize={10} fontFamily="ui-monospace, monospace" letterSpacing="0.05em">
-        TOTAL VALUE
+      <text x={cx} y={cy - 10} textAnchor="middle" fill="#8a94a3" fontSize={12}>
+        Total value
       </text>
-      <text x={cx} y={cy + 14} textAnchor="middle" fill="#e2e8f0" fontSize={24} fontWeight={600} fontFamily="ui-monospace, monospace">
+      <text x={cx} y={cy + 14} textAnchor="middle" fill="#ecf0f5" fontSize={26} fontWeight={600} fontFamily="IBM Plex Mono, ui-monospace, monospace">
         {fmtDollarCompact(total)}
       </text>
     </svg>
@@ -211,7 +211,7 @@ export default function Holdings({ holdings }: Props) {
                           <span className="inline-block h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
                           <span className="font-mono font-semibold text-ink-1">{s.ticker}</span>
                           <span className="text-ink-3">{fmtDollarCompact(s.value)}</span>
-                          <span className="text-ink-3">{(s.value / totalValue * 100).toFixed(1)}%</span>
+                          <span className="text-ink-3">{fmtPct(s.value / totalValue, 1)}</span>
                         </span>
                       </div>
                     );
@@ -233,11 +233,11 @@ export default function Holdings({ holdings }: Props) {
           </div>
         )}
         <div className="overflow-x-auto">
-        <table className="w-full min-w-[380px] text-sm">
+        <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-[11px] font-medium tracking-wider text-ink-3">
               <th className="pb-2 text-left font-medium">Stock</th>
-              <th className="pb-2 text-right font-medium">Price</th>
+              <th className="hidden pb-2 text-right font-medium sm:table-cell">Price</th>
               <th className="pb-2 text-right font-medium">Shares</th>
               <th className="pb-2 text-right font-medium">Value</th>
               <th className="pb-2 text-right font-medium">Weight</th>
@@ -259,8 +259,9 @@ export default function Holdings({ holdings }: Props) {
                     <td className="py-3">
                       <div className="flex items-center gap-2">
                         <div className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-x-1.5">
                           <span className="font-mono font-semibold text-ink-1">{r.ticker}</span>
+                          <span className="w-full font-mono text-xs text-ink-3 sm:hidden">{r.loading ? "..." : fmtDollar(r.price)}</span>
                           {name && <span className="ml-1 hidden text-xs text-ink-3 sm:inline">{name}</span>}
                           {excludedTickers.has(r.ticker) && (
                             <span className="rounded px-1 py-0.5 text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
@@ -270,7 +271,7 @@ export default function Holdings({ holdings }: Props) {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 text-right font-mono text-ink-2">
+                    <td className="hidden py-3 text-right font-mono text-ink-2 sm:table-cell">
                       {r.loading ? "..." : fmtDollar(r.price)}
                     </td>
                     <td className="py-3 text-right font-mono text-ink-2">
@@ -281,7 +282,7 @@ export default function Holdings({ holdings }: Props) {
                     </td>
                     <td className="py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <div className="h-1.5 w-14 overflow-hidden rounded-full bg-surface-3">
+                        <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-surface-3 sm:block">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{ width: `${pct * 100}%`, backgroundColor: color }}
@@ -296,7 +297,7 @@ export default function Holdings({ holdings }: Props) {
 
                   {isExpanded && r.info && (
                     <tr className="border-b border-line bg-surface-2">
-                      <td colSpan={5} className="px-4 py-4">
+                      <td colSpan={5} className="px-2 py-4 sm:px-4">
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                           <Stat label="Sector" value={(r.info.sector as string) ?? "-"} />
                           <Stat label="Industry" value={(r.info.industry as string) ?? "-"} />
@@ -327,7 +328,7 @@ export default function Holdings({ holdings }: Props) {
             <tfoot>
               <tr className="border-t border-ink-4/60">
                 <td className="py-3 font-medium text-ink-2">Total</td>
-                <td />
+                <td className="hidden sm:table-cell" />
                 <td />
                 <td className="py-3 text-right font-mono font-bold text-ink-1">{fmtDollarCompact(totalValue)}</td>
                 <td />

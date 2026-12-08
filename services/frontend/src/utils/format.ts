@@ -3,15 +3,28 @@
  * Every number display in the app should use one of these.
  */
 
+/** Typographic minus: same width as a digit, unlike the hyphen. */
+export const MINUS = "\u2212";
+
+function signed(text: string): string {
+  return text.startsWith("-") ? MINUS + text.slice(1) : text;
+}
+
 export function fmtPct(value: number | null | undefined, decimals = 2): string {
   if (value == null || !isFinite(value)) return "-";
-  return `${(value * 100).toFixed(decimals)}%`;
+  return signed(`${(value * 100).toFixed(decimals)}%`);
+}
+
+/** A change: always carries its sign (+1.2%, \u22121.2%, 0). */
+export function fmtDelta(text: string, value: number): string {
+  if (value > 0 && !text.startsWith("+")) return `+${text}`;
+  return text;
 }
 
 export function fmtDollar(value: number | null | undefined): string {
   if (value == null || !isFinite(value)) return "-";
   const abs = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
+  const sign = value < 0 ? MINUS : "";
   if (abs >= 1e12) return `${sign}$${(abs / 1e12).toFixed(2)}T`;
   if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
   if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
@@ -21,7 +34,7 @@ export function fmtDollar(value: number | null | undefined): string {
 export function fmtDollarCompact(value: number | null | undefined): string {
   if (value == null || !isFinite(value)) return "-";
   const abs = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
+  const sign = value < 0 ? MINUS : "";
   if (abs >= 1e12) return `${sign}$${(abs / 1e12).toFixed(1)}T`;
   if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(1)}B`;
   if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(1)}M`;
@@ -31,7 +44,7 @@ export function fmtDollarCompact(value: number | null | undefined): string {
 
 export function fmtNum(value: number | null | undefined, decimals = 2): string {
   if (value == null || !isFinite(value)) return "-";
-  return value.toFixed(decimals);
+  return signed(value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
 }
 
 export function fmtScore(value: number | null | undefined): string {
@@ -46,7 +59,7 @@ export function fmtMetric(key: string, value: unknown): string {
     return fmtPct(value);
   if (key.includes("dollar") || key === "var_95" || key === "cvar_95")
     return fmtDollar(value);
-  if (key === "recovery_days") return `${Math.round(value)}`;
+  if (key === "recovery_days") return fmtNum(value, 0);
   if (key === "sharpe" || key === "sortino") return fmtNum(value, 3);
   return fmtNum(value);
 }

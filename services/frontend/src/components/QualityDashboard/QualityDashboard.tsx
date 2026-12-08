@@ -464,7 +464,7 @@ export default function QualityDashboard({
       <div className="mb-4 flex gap-6">
         <div className="glass-surface px-5 py-3 text-center">
           <div className="metric-label">
-            Portfolio Quality <InfoTooltip metricKey="quality_section" />
+            Portfolio quality <InfoTooltip metricKey="quality_section" />
           </div>
           <div className="mt-1 text-2xl font-bold text-blue-400 text-ink-1">
             {portfolio_quality_score != null ? portfolio_quality_score.toFixed(0) : "--"}
@@ -481,16 +481,16 @@ export default function QualityDashboard({
       </div>
 
       {/* Holdings table */}
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="min-w-[560px] w-full text-sm">
           <thead>
             <tr className="border-b border-line text-[11px] font-medium tracking-wider text-ink-3">
-              <th className="w-20 pb-2 text-left font-medium">Ticker</th>
+              <th className="sticky left-0 z-10 w-20 bg-surface-1 pb-2 text-left font-medium">Ticker</th>
               <SortTh label="Quality" col="quality" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="quality_section" /></SortTh>
               <SortTh label="GARP" col="garp" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="garp_section" /></SortTh>
-              <SortTh label="Int. Beta" col="beta" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="internal_beta" /></SortTh>
+              <SortTh label="Int. beta" col="beta" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="internal_beta" /></SortTh>
               <SortTh label="Thesis" col="thesis" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="thesis_status" /></SortTh>
-              <SortTh label="Portfolio Fit" col="fit" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="portfolio_fit" /></SortTh>
+              <SortTh label="Portfolio fit" col="fit" sortCol={sortCol} sortDir={sortDir} onToggle={toggleSort}><InfoTooltip metricKey="portfolio_fit" /></SortTh>
             </tr>
           </thead>
           <tbody>
@@ -500,7 +500,7 @@ export default function QualityDashboard({
               const { reason: fitReason } = getPortfolioFit(h.ticker, h, mctr, weights, correlation_clusters, internal_betas);
               return (
                 <tr key={h.ticker} className="border-b border-line row-hover transition-colors">
-                  <td className="py-2 font-mono font-semibold text-ink-1">{h.ticker}</td>
+                  <td className="sticky left-0 z-10 bg-surface-1 py-2 font-mono font-semibold text-ink-1">{h.ticker}</td>
                   <td className="py-2 text-center">
                     <BadgeWithTooltip
                       label={h.quality_score != null ? h.quality_score.toFixed(0) : "--"}

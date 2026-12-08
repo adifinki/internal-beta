@@ -21,29 +21,29 @@ Status: **fixed** (with the PR) or **open**.
 
 | # | Issue | Fix | Status |
 | --- | --- | --- | --- |
-| L1 | Phone, My portfolio: the Weight column is clipped off the right edge ([before](ux/before/holdings-390.png)). | Phone layout drops Price into the row's second line; nothing clipped. | open |
-| L2 | Phone, Find a stock: the screener table shows 3 of 9 columns; Fwd P/E, beta, fit and the Analyze button are unreachable ([before](ux/before/screener-390.png)). | Card list per stock on phones. | open |
-| L3 | Phone, Analysis: the correlation matrix and the quality table are clipped with no scroll cue ([before](ux/before/dashboard-390-part0.png)). | Scroll container with sticky first column and edge fade. | open |
-| L4 | Phone, Analysis: the concentration donuts overflow their columns, and the drawdown tiles squeeze "-$3,030" against the edges. | Stack donuts; drawdown tiles stack. | open |
-| L5 | The holdings editor takes the top 280px of every tab, including Find a stock where it is not used. | Collapsed to a one-line summary outside My portfolio. | open |
+| L1 | Phone, My portfolio: the Weight column is cut off at the right edge and only reachable by scrolling the table sideways ([before](ux/before/holdings-390.png)). | Phone layout drops Price into the row's second line; nothing clipped. | fixed (#14) |
+| L2 | Phone, Find a stock: the screener table shows 3 of 9 columns; Fwd P/E, beta, fit and the Analyze button sit several screens to the side with no cue ([before](ux/before/screener-390.png)). | Card list per stock on phones. | fixed (#14) |
+| L3 | Phone, Analysis: the correlation matrix and the quality table are clipped with no scroll cue ([before](ux/before/dashboard-390-part0.png)). | Scroll container with sticky first column and edge fade. | fixed (#14) |
+| L4 | Phone, Analysis: the concentration donuts overflow their columns, and the drawdown tiles squeeze "-$3,030" against the edges. | Stack donuts; drawdown tiles stack. | fixed (#14) |
+| L5 | The holdings editor takes the top 280px of every tab, including Find a stock where it is not used. | Collapsed to a one-line summary outside My portfolio. | fixed (#14) |
 
 ## Hierarchy, labels and copy
 
 | # | Issue | Fix | Status |
 | --- | --- | --- | --- |
 | H1 | Every section title is tracked-out caps at 11px in `#4a5568` (about 2.4:1 contrast): hard to read and all of equal weight. | Sentence-case titles at 15px in `ink-1`; labels in `ink-3`; nothing under 11px. | fixed (#13) |
-| H2 | Analysis headline metrics (Sharpe, volatility, return) are three big cards with the same weight as everything below. | One compact summary strip. | open |
-| H3 | "Min 2 tickers for analysis" sits in the header of the holdings card even when 5 are entered. | Shown only while fewer than 2 holdings. | open |
-| H4 | Concentration shows "HHI : 4157 (10k = concentrated)", jargon with stray spaced colons. | "Concentration index 4,157 of 10,000". | open |
+| H2 | Analysis headline metrics (Sharpe, volatility, return) are three big cards with the same weight as everything below. | One compact summary strip. | fixed (#14) |
+| H3 | "Min 2 tickers for analysis" sits in the header of the holdings card even when 5 are entered. | Shown only while fewer than 2 holdings. | fixed (#14) |
+| H4 | Concentration shows "HHI : 4157 (10k = concentrated)", jargon with stray spaced colons. | "Concentration index 4,157 of 10,000". | fixed (#14) |
 
 ## Numbers
 
 | # | Issue | Fix | Status |
 | --- | --- | --- | --- |
-| F1 | Correlations show 4 decimals on Test a stock (0.4966) and 2 on Analysis (0.50). | 2 decimals everywhere. | open |
-| F2 | MCTR on Test a stock shows "0.2239" with no unit. | Shown as a share of risk, 22.4%. | open |
-| F3 | Negative numbers use a hyphen ("-27.7%"); deltas mix "+0.006" and "0". | `fmt` helpers use a true minus and always sign deltas. | open |
-| F4 | Thousands separators missing in some places (HHI 4157). | `toLocaleString` in `fmtNum` for integers. | open |
+| F1 | Correlations show 4 decimals on Test a stock (0.4966) and 2 on Analysis (0.50). | 2 decimals everywhere. | fixed (#14) |
+| F2 | MCTR on Test a stock shows "0.2239" with no unit or explanation. | "Marginal risk 0.22" with a caption saying what it is (added volatility per unit of weight). | fixed (#14) |
+| F3 | Negative numbers use a hyphen ("-27.7%"); deltas mix "+0.006" and "0". | `fmt` helpers use a true minus and always sign deltas. | fixed (#14) |
+| F4 | Thousands separators missing in some places (HHI 4157). | `toLocaleString` in `fmtNum` for integers. | fixed (#14) |
 
 ## States
 
@@ -59,8 +59,8 @@ Status: **fixed** (with the PR) or **open**.
 
 | # | Issue | Fix | Status |
 | --- | --- | --- | --- |
-| K1 | Holdings search, Qty and the "+" button are 30px tall with 12px text; "+" has no label. | 40px controls, "Add" label. | open |
-| K2 | The Qty field traps Tab (always jumps to "+"). | Normal tab order. | open |
+| K1 | Holdings search, Qty and the "+" button are 30px tall with 12px text; "+" has no label. | 40px controls, "Add" label. | fixed (#14) |
+| K2 | The Qty field traps Tab (always jumps to "+"). | Normal tab order. | fixed (#14) |
 | K3 | Placeholder and disabled text sits at about 2:1. | `ink-3` placeholders. | fixed (#13) |
 
 No Hebrew text appears in the app, so there is no RTL work.

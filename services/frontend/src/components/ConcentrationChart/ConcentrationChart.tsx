@@ -1,5 +1,6 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import type { PortfolioProfile } from "../../api/client";
+import { fmtNum, fmtPct } from "../../utils/format";
 import InfoTooltip from "../InfoTooltip";
 
 interface Props {
@@ -71,8 +72,8 @@ export default function ConcentrationChart({ concentration }: Props) {
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                outerRadius={80}
-                innerRadius={36}
+                outerRadius="85%"
+                innerRadius="45%"
                 paddingAngle={1}
                 stroke="none"
               >
@@ -101,8 +102,8 @@ export default function ConcentrationChart({ concentration }: Props) {
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                outerRadius={80}
-                innerRadius={36}
+                outerRadius="85%"
+                innerRadius="45%"
                 paddingAngle={1}
                 stroke="none"
               >
@@ -122,19 +123,19 @@ export default function ConcentrationChart({ concentration }: Props) {
       </div>
 
       {/* HHI + Top Holding */}
-      <div className="mt-4 flex justify-center gap-8 text-sm">
-        <div className="text-center">
-          <span className="text-ink-2">HHI <InfoTooltip metricKey="hhi" />: </span>
-          <span className="font-semibold text-ink-1">{(concentration.hhi * 10000).toFixed(0)}</span>
-          <span className="ml-1 text-xs text-ink-3">(10k = concentrated)</span>
+      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+        <div className="glass-surface px-3 py-2.5">
+          <dt className="metric-label">Concentration index (HHI) <InfoTooltip metricKey="hhi" /></dt>
+          <dd className="mt-1 font-mono text-ink-1">
+            {fmtNum(concentration.hhi * 10000, 0)}
+            <span className="ml-1 text-xs text-ink-3">of 10,000</span>
+          </dd>
         </div>
-        <div className="text-center">
-          <span className="text-ink-2">Top Holding <InfoTooltip metricKey="top_holding" />: </span>
-          <span className="font-semibold text-ink-1">
-            {(concentration.top_holding_pct * 100).toFixed(1)}%
-          </span>
+        <div className="glass-surface px-3 py-2.5">
+          <dt className="metric-label">Largest holding <InfoTooltip metricKey="top_holding" /></dt>
+          <dd className="mt-1 font-mono text-ink-1">{fmtPct(concentration.top_holding_pct, 1)}</dd>
         </div>
-      </div>
+      </dl>
     </div>
   );
 }

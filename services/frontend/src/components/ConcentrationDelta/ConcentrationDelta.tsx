@@ -1,3 +1,4 @@
+import { fmtDelta, fmtNum } from "../../utils/format";
 import type { PortfolioProfile } from "../../api/client";
 import InfoTooltip from "../InfoTooltip";
 
@@ -22,7 +23,7 @@ function Row({ label, bVal, aVal }: { label: string; bVal: number; aVal: number 
         <span className={`ml-2 w-14 inline-block text-right ${
           isNew ? "text-blue-400" : delta > 0.5 ? "text-amber-400" : delta < -0.5 ? "text-emerald-400" : "text-ink-3"
         }`}>
-          {isNew ? "+new" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)}`}
+          {isNew ? "new" : fmtDelta(fmtNum(delta, 1), delta)}
         </span>
       </span>
     </div>
