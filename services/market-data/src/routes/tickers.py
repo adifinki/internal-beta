@@ -138,7 +138,11 @@ async def get_info_cached(ticker: str, redis: Redis) -> dict[str, Any]:
     """Cache-aside info fetch. Reused by /info, /quality and the screener."""
     cached = await cache_get(redis, get_info_cache_key(ticker))
     if cached is not None:
-        return cast(dict[str, Any], json.loads(cached))
+        parsed: Any = json.loads(cached)
+        # Older code cached Yahoo's `null` answer during a throttle; treat
+        # anything but a non-empty object as a miss instead of a 500.
+        if isinstance(parsed, dict) and parsed:
+            return cast(dict[str, Any], parsed)
     out = await fetch_ticker_info(ticker)
     if out:  # never cache an empty answer: it would hide the ticker for 48h
         await cache_set(

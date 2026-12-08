@@ -165,7 +165,9 @@ async def fetch_ticker_info(ticker: str) -> dict[str, Any]:
             await asyncio.to_thread(ticker_obj.get_info),  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
         )
 
-    return await _with_retry(_fetch, f"info:{ticker}")
+    info: Any = await _with_retry(_fetch, f"info:{ticker}")
+    # Yahoo sometimes answers `None` instead of an object (seen while throttled)
+    return cast(dict[str, Any], info) if isinstance(info, dict) else {}
 
 
 async def fetch_financials(ticker: str) -> pd.DataFrame:

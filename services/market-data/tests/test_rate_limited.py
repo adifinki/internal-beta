@@ -171,6 +171,28 @@ class TestRoutes:
         assert "Retry-After" in resp.headers
         assert "info:IEMG" not in redis.store
 
+    @patch("src.routes.tickers.fetch_ticker_info")
+    def test_cached_null_info_is_a_miss_not_a_500(
+        self, mock_info: AsyncMock, client: TestClient, redis: FakeRedis
+    ) -> None:
+        # What the 2026-12-08 incident left in Redis for IEMG
+        redis.store["info:IEMG"] = "null"
+        mock_info.return_value = {"sector": "ETF"}
+
+        resp = client.get("/tickers/IEMG/info")
+
+        assert resp.status_code == 200
+        assert resp.json() == {"sector": "ETF"}
+        assert redis.store["info:IEMG"] == '{"sector": "ETF"}'
+
+    @patch("src.infrastructure.yfinance_adapter.yf.Ticker")
+    async def test_adapter_maps_none_info_to_empty(
+        self, mock_ticker: MagicMock
+    ) -> None:
+        mock_ticker.return_value.get_info.return_value = None
+
+        assert await yfinance_adapter.fetch_ticker_info("IEMG") == {}
+
     @patch("src.routes.tickers.fetch_prices_batch")
     def test_no_data_without_throttle_is_still_400(
         self, mock_fetch: AsyncMock, client: TestClient
