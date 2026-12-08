@@ -1,21 +1,27 @@
 # fetch_prices(ticker, period) — asyncio.to_thread wrapper around yfinance
-# fetch_prices_batch(tickers, period) — uses yf.download for a single batch request
+# fetch_prices_batch(tickers, period) — fetch_prices for N tickers concurrently
 # fetch_ticker_info(ticker) — sector, industry, market cap
 #
 # Rate-limit resilience:
-#   - fetch_prices_batch uses yf.download (one request for N tickers vs N requests)
-#   - All fetchers retry up to 3 times with exponential backoff + jitter
-#   - Custom User-Agent reduces fingerprinting risk
+#   - Every Yahoo call goes through one process-wide YahooThrottle: at most
+#     MAX_CONCURRENT in flight, starts spaced with jitter, and a shared cooldown
+#     after Yahoo throttles any call (see yahoo_throttle.py)
+#   - All fetchers retry up to 3 times with full-jitter exponential backoff
 #   - When retries are exhausted on a rate limit, YahooRateLimitedError is raised
 #     (never an empty result), so the API can answer 503 + Retry-After
+#   - While a long cooldown is running, calls fail fast with that error instead
+#     of queueing behind it
 
 import asyncio
 import logging
+import math
 import random
 from typing import Any, cast
 
 import pandas as pd
 import yfinance as yf
+
+from src.infrastructure.yahoo_throttle import YahooThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -56,14 +62,33 @@ def _is_rate_limited(exc: Exception) -> bool:
     return any(sig in msg for sig in _RATE_LIMIT_SIGNALS)
 
 
+# Backoff after a 429: full jitter, ceiling doubles per attempt (1-2s, then 1-4s).
+_BACKOFF_BASE = 1.0
+# After the last retry still hits a rate limit, every caller pauses this long.
+EXHAUSTED_COOLDOWN = 30.0
+# While the shared cooldown has longer than this left, fail fast instead of
+# queueing (the caller gets 503 + Retry-After).
+MAX_COOLDOWN_WAIT = 10.0
+
+_throttle = YahooThrottle()
+
+
 async def _with_retry(coro_fn, label: str, max_attempts: int = 3):
-    """Run an async callable with exponential backoff on rate-limit errors."""
+    """Run a Yahoo call through the shared throttle, retrying on rate limits.
+
+    A rate limit on any call starts a shared cooldown, so concurrent callers
+    back off together instead of each hammering Yahoo on its own schedule.
+    """
     for attempt in range(max_attempts):
+        remaining = _throttle.cooldown_remaining()
+        if remaining > MAX_COOLDOWN_WAIT:
+            raise YahooRateLimitedError(label, retry_after=math.ceil(remaining))
         try:
-            return await coro_fn()
+            async with _throttle.slot():
+                return await coro_fn()
         except Exception as exc:
             if _is_rate_limited(exc) and attempt < max_attempts - 1:
-                wait = (2**attempt) + random.uniform(0, 1)  # 1-2s, 3-4s, 7-8s
+                wait = random.uniform(_BACKOFF_BASE, _BACKOFF_BASE * 2 ** (attempt + 1))
                 logger.warning(
                     "Rate limited for '%s', retry %d/%d after %.1fs",
                     label,
@@ -71,13 +96,16 @@ async def _with_retry(coro_fn, label: str, max_attempts: int = 3):
                     max_attempts,
                     wait,
                 )
-                await asyncio.sleep(wait)
+                # The next attempt waits for this in _throttle.slot(), and so
+                # does every other caller.
+                _throttle.note_rate_limited(wait)
             elif attempt < max_attempts - 1:
                 # Non-rate-limit error — shorter retry delay
                 await asyncio.sleep(0.5)
             else:
                 logger.warning("All retries exhausted for '%s': %s", label, exc)
                 if _is_rate_limited(exc):
+                    _throttle.note_rate_limited(EXHAUSTED_COOLDOWN)
                     raise YahooRateLimitedError(label) from exc
                 raise
     raise RuntimeError(f"Unreachable: retry loop exited without return for {label}")
@@ -238,8 +266,11 @@ async def fetch_ticker_search(query: str, max_results: int = 5) -> list[dict[str
             if r.get("symbol")
         ]
 
+    if _throttle.cooldown_remaining() > MAX_COOLDOWN_WAIT:
+        return []  # Yahoo is throttling us; search is best-effort
     try:
-        return await asyncio.to_thread(_search)
+        async with _throttle.slot():
+            return await asyncio.to_thread(_search)
     except Exception as exc:
         logger.warning("Ticker search failed for query '%s': %s", query, exc)
         return []
