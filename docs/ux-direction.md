@@ -1,0 +1,32 @@
+# UX/UI direction
+
+Internal beta is a personal risk desk: you type what you hold, and it tells you how those positions
+behave together and what one more stock would do to them. The people using it read numbers closely
+and come back to the same screens often. The design should feel like a well-kept instrument: calm,
+dense where data is dense, and never in the way.
+
+## Direction
+
+- **Data first, chrome last.** Surfaces are quiet dark greys; the colour budget goes to meaning
+  (gain, loss, caution, the one accent for "you are here"). Decoration that carries no information
+  goes.
+- **Everything reachable, nothing hidden by width.** No control or column is ever clipped. Narrow
+  screens get a different layout (cards, stacked rows), not a cropped wide one.
+- **Readable at a glance.** Labels are sentence case and meet contrast (ink-3 is the floor for any
+  text you are meant to read). Numbers use tabular figures, a real minus sign and an explicit sign
+  on changes.
+- **States speak plainly.** Loading shows the shape of what is coming; errors say what failed and
+  what to do; empty screens invite the next action.
+
+## Decisions
+
+| Area | Decision | Why |
+| --- | --- | --- |
+| Navigation | The four sections live in the sticky header as a segmented tab bar from 768px up, and in a fixed bottom dock (icon plus short label) below 768px. WAI-ARIA tabs: arrow keys, Home and End move between tabs. | The old bar sat mid-page and scrolled sideways on phones, hiding "Test a stock". A dock keeps all four in thumb reach; a sticky header keeps them in reach on long pages. |
+| Tab names | My portfolio, Analysis, Find a stock, Test a stock (dock: Portfolio, Analysis, Find, Test). Sentence case. | Same words as before, so nobody relearns; short forms fit a 4-up dock at 320px. |
+| Colour tokens | CSS variables in `index.css`, exposed to Tailwind as `surface-0..3`, `line`, `ink-1..4`, `accent`, `gain`, `loss`, `caution`. | One place to change a colour; opacity modifiers still work (`bg-surface-0/90`). Replaces dozens of one-off `white/[0.03]` and `#1a1d24` values. |
+| Contrast | Readable text never goes below `ink-3` (#8a94a3, about 6:1 on cards). `ink-4` is for disabled states and decoration only. | Labels in `#4a5568` measured about 2.4:1 and were hard to read. |
+| Focus | Every interactive element shows a 2px accent ring on keyboard focus (`focus-visible`). | Inputs and tabs had no visible focus, or the browser default only. |
+| Motion | Only on response to an action (tab change fade, expand). Respect `prefers-reduced-motion`. | Staggered entrance animations on every card delayed reading. |
+
+The audit that led here, with each issue and its fix, is in [ux-audit.md](ux-audit.md).

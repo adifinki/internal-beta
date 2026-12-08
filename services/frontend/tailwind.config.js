@@ -6,8 +6,22 @@ export default {
       fontFamily: {
         sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
       },
+      // Design tokens: see docs/ux-direction.md. Values live as CSS variables in index.css.
       colors: {
         base: "#0a0e17",
+        "surface-0": "rgb(var(--surface-0) / <alpha-value>)",
+        "surface-1": "rgb(var(--surface-1) / <alpha-value>)",
+        "surface-2": "rgb(var(--surface-2) / <alpha-value>)",
+        "surface-3": "rgb(var(--surface-3) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        "ink-1": "rgb(var(--ink-1) / <alpha-value>)",
+        "ink-2": "rgb(var(--ink-2) / <alpha-value>)",
+        "ink-3": "rgb(var(--ink-3) / <alpha-value>)",
+        "ink-4": "rgb(var(--ink-4) / <alpha-value>)",
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        gain: "rgb(var(--gain) / <alpha-value>)",
+        loss: "rgb(var(--loss) / <alpha-value>)",
+        caution: "rgb(var(--caution) / <alpha-value>)",
       },
       borderRadius: {
         "2xl": "16px",
