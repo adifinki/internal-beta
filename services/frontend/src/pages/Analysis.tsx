@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Holding } from "../api/client";
-import { analyzeCandidate, getPortfolioProfile } from "../api/client";
+import { analyzeCandidate, getPortfolioProfile, isDataProviderBusy } from "../api/client";
+import DataProviderBusy from "../components/DataProviderBusy";
 import CandidateAnalysisComponent from "../components/CandidateAnalysis/CandidateAnalysis";
 import ConcentrationDelta from "../components/ConcentrationDelta/ConcentrationDelta";
 import EfficientFrontier from "../components/EfficientFrontier/EfficientFrontier";
@@ -71,9 +72,21 @@ export default function Analysis({ holdings, candidateTicker, sharesOverride, on
   if (query.isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="text-sm text-slate-500">
-          {sharesOverride != null ? "Recalculating..." : "Computing optimal allocation..."}
-        </div>
+        {isDataProviderBusy(query.failureReason) ? (
+          <DataProviderBusy retrying />
+        ) : (
+          <div className="text-sm text-slate-500">
+            {sharesOverride != null ? "Recalculating..." : "Computing optimal allocation..."}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (isDataProviderBusy(query.error)) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <DataProviderBusy retrying={false} onRetry={() => void query.refetch()} />
       </div>
     );
   }

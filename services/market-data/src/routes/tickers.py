@@ -39,6 +39,7 @@ from src.infrastructure.redis_cache import (
     get_search_cache_key,
 )
 from src.infrastructure.yfinance_adapter import (
+    YahooRateLimitedError,
     fetch_balance_sheet,
     fetch_cashflow,
     fetch_financials,
@@ -107,25 +108,41 @@ async def _get_prices_cached(
             batch = missing[i : i + BATCH_SIZE]
             if i > 0:
                 await asyncio.sleep(2)  # 2s between batches
-            fetched = await fetch_prices_batch(batch, period)
-            for ticker, df in fetched.items():
-                payload = cast(
-                    str,
-                    df.to_json(orient="split", date_format="iso"),  # pyright: ignore[reportUnknownMemberType]
-                )
-                await cache_set(
-                    redis, get_prices_cache_key(ticker, period), payload, ttl=PRICES_TTL
-                )
-                out[ticker] = df
+            try:
+                fetched = await fetch_prices_batch(batch, period)
+            except YahooRateLimitedError as exc:
+                # Keep what Yahoo did give us, then surface the throttle
+                # (the app turns it into 503 + Retry-After).
+                await _cache_prices(redis, exc.partial, period)
+                raise
+            await _cache_prices(redis, fetched, period)
+            out.update(fetched)
 
     return out
+
+
+async def _cache_prices(
+    redis: Redis, fetched: dict[str, pd.DataFrame], period: Period
+) -> None:
+    for ticker, df in fetched.items():
+        payload = cast(
+            str,
+            df.to_json(orient="split", date_format="iso"),  # pyright: ignore[reportUnknownMemberType]
+        )
+        await cache_set(
+            redis, get_prices_cache_key(ticker, period), payload, ttl=PRICES_TTL
+        )
 
 
 async def get_info_cached(ticker: str, redis: Redis) -> dict[str, Any]:
     """Cache-aside info fetch. Reused by /info, /quality and the screener."""
     cached = await cache_get(redis, get_info_cache_key(ticker))
     if cached is not None:
-        return cast(dict[str, Any], json.loads(cached))
+        parsed: Any = json.loads(cached)
+        # Older code cached Yahoo's `null` answer during a throttle; treat
+        # anything but a non-empty object as a miss instead of a 500.
+        if isinstance(parsed, dict) and parsed:
+            return cast(dict[str, Any], parsed)
     out = await fetch_ticker_info(ticker)
     if out:  # never cache an empty answer: it would hide the ticker for 48h
         await cache_set(

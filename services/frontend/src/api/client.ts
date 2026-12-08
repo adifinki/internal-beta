@@ -1,8 +1,34 @@
 const BASE = "";
 
+export const DATA_PROVIDER_BUSY_MESSAGE = "Data provider busy, try again in a minute.";
+
+/** The backend answered 503/429: Yahoo Finance is throttling us. Transient. */
+export class DataProviderBusyError extends Error {
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super(DATA_PROVIDER_BUSY_MESSAGE);
+    this.name = "DataProviderBusyError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export function isDataProviderBusy(error: unknown): error is DataProviderBusyError {
+  return error instanceof DataProviderBusyError;
+}
+
+function throwIfNotOk(res: Response): void {
+  if (res.ok) return;
+  if (res.status === 503 || res.status === 429) {
+    const header = Number(res.headers.get("Retry-After"));
+    throw new DataProviderBusyError(Number.isFinite(header) && header > 0 ? header : 60);
+  }
+  throw new Error(`${res.status} ${res.statusText}`);
+}
+
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  throwIfNotOk(res);
   return res.json() as Promise<T>;
 }
 
@@ -149,7 +175,7 @@ export async function getScreenerStream(
   for (const u of universes) params.append("universe", u);
 
   const res = await fetch(`${BASE}/api/market-data/screener/cheap-quality?${params}`);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  throwIfNotOk(res);
   if (!res.body) throw new Error("No response body");
 
   const reader = res.body.getReader();

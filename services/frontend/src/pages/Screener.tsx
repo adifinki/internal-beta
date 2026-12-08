@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getTickerInfo, getBatchBeta } from "../api/client";
+import { getTickerInfo, getBatchBeta, isDataProviderBusy } from "../api/client";
+import DataProviderBusy from "../components/DataProviderBusy";
 import type { Holding, ScreenerResult } from "../api/client";
 import InfoTooltip from "../components/InfoTooltip";
 import { fmtDollar, fmtMultiple, fmtNum, fmtPct } from "../utils/format";
@@ -338,9 +339,25 @@ export default function Screener({ onAnalyze, holdings }: Props) {
           </div>
         )}
 
-        {screener.error && (
+        {screener.error && !isDataProviderBusy(screener.error) && (
           <div className="flex h-48 items-center justify-center text-sm text-red-400">
             Failed to load screener results.
+          </div>
+        )}
+
+        {isDataProviderBusy(screener.error) && (
+          <div className="flex h-48 items-center justify-center">
+            <DataProviderBusy retrying={false} />
+          </div>
+        )}
+
+        {screener.data && hasPortfolio && isDataProviderBusy(betaQuery.failureReason ?? betaQuery.error) && (
+          <div className="mb-3">
+            <DataProviderBusy
+              compact
+              retrying={betaQuery.isFetching}
+              onRetry={() => void betaQuery.refetch()}
+            />
           </div>
         )}
 

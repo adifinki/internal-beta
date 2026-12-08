@@ -6,6 +6,8 @@
 #   - fetch_prices_batch uses yf.download (one request for N tickers vs N requests)
 #   - All fetchers retry up to 3 times with exponential backoff + jitter
 #   - Custom User-Agent reduces fingerprinting risk
+#   - When retries are exhausted on a rate limit, YahooRateLimitedError is raised
+#     (never an empty result), so the API can answer 503 + Retry-After
 
 import asyncio
 import logging
@@ -25,6 +27,28 @@ _RATE_LIMIT_SIGNALS = {
     "exceeded",
     "blocked",
 }
+
+
+# How long clients should wait before retrying after Yahoo throttled us.
+RATE_LIMIT_RETRY_AFTER = 60  # seconds
+
+
+class YahooRateLimitedError(Exception):
+    """Yahoo kept throttling us after every retry.
+
+    ``partial`` holds whatever a batch fetch did get, so callers can cache it.
+    """
+
+    def __init__(
+        self,
+        label: str,
+        retry_after: int = RATE_LIMIT_RETRY_AFTER,
+        partial: dict[str, pd.DataFrame] | None = None,
+    ) -> None:
+        super().__init__(f"Yahoo Finance rate limit for '{label}'")
+        self.label = label
+        self.retry_after = retry_after
+        self.partial: dict[str, pd.DataFrame] = partial or {}
 
 
 def _is_rate_limited(exc: Exception) -> bool:
@@ -53,6 +77,8 @@ async def _with_retry(coro_fn, label: str, max_attempts: int = 3):
                 await asyncio.sleep(0.5)
             else:
                 logger.warning("All retries exhausted for '%s': %s", label, exc)
+                if _is_rate_limited(exc):
+                    raise YahooRateLimitedError(label) from exc
                 raise
     raise RuntimeError(f"Unreachable: retry loop exited without return for {label}")
 
@@ -83,6 +109,8 @@ async def fetch_prices(ticker: str, period: str = "5y") -> pd.DataFrame:
 
     try:
         df = await _with_retry(_fetch, ticker)
+    except YahooRateLimitedError:
+        raise
     except Exception:
         return pd.DataFrame()
 
@@ -100,7 +128,8 @@ async def fetch_prices_batch(
     """Fetch prices for multiple tickers using individual Ticker().history() calls.
 
     Uses asyncio.gather for concurrency. Each call has exponential backoff
-    via fetch_prices. Consistent column structure (Open/High/Low/Close/Volume/
+    via fetch_prices. If any ticker stays rate-limited, raises
+    YahooRateLimitedError carrying the tickers that did succeed. Consistent column structure (Open/High/Low/Close/Volume/
     Dividends/Stock Splits) matches what Price.from_yfinance() expects.
     """
     if not tickers:
@@ -112,12 +141,17 @@ async def fetch_prices_batch(
     )
 
     prices: dict[str, pd.DataFrame] = {}
+    throttled: list[str] = []
     for ticker, result in zip(tickers, results, strict=True):
-        if isinstance(result, BaseException):
+        if isinstance(result, YahooRateLimitedError):
+            throttled.append(ticker)
+        elif isinstance(result, BaseException):
             logger.warning("Failed to fetch prices for '%s': %s", ticker, result)
         elif isinstance(result, pd.DataFrame) and not result.empty:
             prices[ticker] = result
 
+    if throttled:
+        raise YahooRateLimitedError(",".join(throttled), partial=prices)
     return prices
 
 
@@ -131,7 +165,9 @@ async def fetch_ticker_info(ticker: str) -> dict[str, Any]:
             await asyncio.to_thread(ticker_obj.get_info),  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
         )
 
-    return await _with_retry(_fetch, f"info:{ticker}")
+    info: Any = await _with_retry(_fetch, f"info:{ticker}")
+    # Yahoo sometimes answers `None` instead of an object (seen while throttled)
+    return cast(dict[str, Any], info) if isinstance(info, dict) else {}
 
 
 async def fetch_financials(ticker: str) -> pd.DataFrame:
@@ -144,6 +180,8 @@ async def fetch_financials(ticker: str) -> pd.DataFrame:
 
     try:
         return await _with_retry(_fetch, f"financials:{ticker}")
+    except YahooRateLimitedError:
+        raise
     except Exception:
         return pd.DataFrame()
 
@@ -158,6 +196,8 @@ async def fetch_balance_sheet(ticker: str) -> pd.DataFrame:
 
     try:
         return await _with_retry(_fetch, f"balance_sheet:{ticker}")
+    except YahooRateLimitedError:
+        raise
     except Exception:
         return pd.DataFrame()
 
@@ -172,6 +212,8 @@ async def fetch_cashflow(ticker: str) -> pd.DataFrame:
 
     try:
         return await _with_retry(_fetch, f"cashflow:{ticker}")
+    except YahooRateLimitedError:
+        raise
     except Exception:
         return pd.DataFrame()
 
@@ -182,6 +224,7 @@ async def fetch_ticker_search(query: str, max_results: int = 5) -> list[dict[str
     Returns a list of dicts with keys: symbol, name, exchange, type.
     Returns [] on any error — callers should treat empty as "no results".
     """
+
     def _search() -> list[dict[str, Any]]:
         results = yf.Search(query, max_results=max_results).quotes
         return [

@@ -19,6 +19,7 @@ from src.infrastructure.redis_cache import (
     cache_set,
     get_quality_cache_key,
 )
+from src.infrastructure.yfinance_adapter import YahooRateLimitedError
 from src.routes.tickers import (
     get_balance_sheet_cached,
     get_cashflow_cached,
@@ -75,16 +76,27 @@ def _load_universes(names: list[str]) -> list[str]:
     return result
 
 
-async def _fetch_info_single(ticker: str, redis: Redis) -> dict[str, Any] | None:
-    """Fetch ticker info with cache. Returns None on failure."""
+async def _fetch_info_single(
+    ticker: str, redis: Redis, throttled: set[str]
+) -> dict[str, Any] | None:
+    """Fetch ticker info with cache. Returns None on failure.
+
+    Tickers Yahoo throttled are added to ``throttled`` so the caller can avoid
+    caching an incomplete screen.
+    """
     try:
         return await get_info_cached(ticker, redis)
+    except YahooRateLimitedError:
+        throttled.add(ticker)
+        return None
     except Exception:
         logger.warning("Failed to fetch info for %s", ticker, exc_info=True)
         return None
 
 
-async def _fetch_quality_single(ticker: str, redis: Redis) -> dict[str, Any] | None:
+async def _fetch_quality_single(
+    ticker: str, redis: Redis, throttled: set[str] | None = None
+) -> dict[str, Any] | None:
     """Fetch quality score for one ticker with cache. Returns None on failure."""
     cache_key = get_quality_cache_key(ticker)
     cached = await cache_get(redis, cache_key)
@@ -106,6 +118,10 @@ async def _fetch_quality_single(ticker: str, redis: Redis) -> dict[str, Any] | N
         }
         await cache_set(redis, cache_key, json.dumps(result, default=str))
         return result
+    except YahooRateLimitedError:
+        if throttled is not None:
+            throttled.add(ticker)
+        return None
     except Exception:
         logger.warning("Failed to fetch quality for %s", ticker, exc_info=True)
         return None
@@ -154,6 +170,7 @@ async def get_cheap_quality(
             yield _sse("result", json.loads(cached_result))
             return
 
+        throttled: set[str] = set()
         total = len(tickers)
         num_batches = (total + _BATCH_SIZE - 1) // _BATCH_SIZE
         # Phase 1 = 0-40%, Phase 2 = 40-95%, scoring = 95-100%
@@ -166,7 +183,7 @@ async def get_cheap_quality(
             if batch_idx > 0:
                 await asyncio.sleep(_BATCH_DELAY)
             batch_results = await asyncio.gather(
-                *[_fetch_info_single(t, redis) for t in batch]
+                *[_fetch_info_single(t, redis, throttled) for t in batch]
             )
             info_results.extend(batch_results)
             pct = round((batch_idx + 1) / num_batches * 40)
@@ -180,7 +197,7 @@ async def get_cheap_quality(
             if batch_idx > 0:
                 await asyncio.sleep(_BATCH_DELAY)
             batch_results = await asyncio.gather(
-                *[_fetch_quality_single(t, redis) for t in batch]
+                *[_fetch_quality_single(t, redis, throttled) for t in batch]
             )
             quality_results.extend(batch_results)
             pct = round(40 + (batch_idx + 1) / num_batches * 55)
@@ -207,7 +224,16 @@ async def get_cheap_quality(
             )
 
         results = screen_universe(scored, min_quality=min_quality, limit=limit)
-        await cache_set(redis, result_cache_key, json.dumps(results), ttl=3600)
+        if throttled:
+            # Yahoo throttled part of this scan: return what we have, but do
+            # not cache it, so the next scan fills in the missing tickers.
+            logger.warning(
+                "Screener: Yahoo throttled %d of %d tickers; result not cached",
+                len(throttled),
+                total,
+            )
+        else:
+            await cache_set(redis, result_cache_key, json.dumps(results), ttl=3600)
 
         yield _sse("progress", {"pct": 100, "phase": "done"})
         yield _sse("result", results)
