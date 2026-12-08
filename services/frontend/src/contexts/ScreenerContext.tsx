@@ -12,6 +12,8 @@ interface ScreenerContextValue {
   setMinQuality: (v: number) => void;
   universes: string[];
   start: () => void;
+  /** Run the screener again after a failure. */
+  retry: () => void;
 }
 
 const ScreenerContext = createContext<ScreenerContextValue | null>(null);
@@ -58,6 +60,7 @@ export function ScreenerProvider({ children }: { children: React.ReactNode }) {
       setMinQuality: (v) => { setMinQuality(v); setStarted(true); },
       universes: UNIVERSES,
       start: () => setStarted(true),
+      retry: () => { setStarted(true); void query.refetch(); },
     }}>
       {children}
     </ScreenerContext.Provider>

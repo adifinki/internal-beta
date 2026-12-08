@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Holding } from "../api/client";
 import { analyzeCandidate, getPortfolioProfile, isDataProviderBusy } from "../api/client";
+import { roundShares } from "../utils/format";
 import DataProviderBusy from "../components/DataProviderBusy";
+import { EmptyState, ErrorNotice, Skeleton } from "../components/States/States";
 import CandidateAnalysisComponent from "../components/CandidateAnalysis/CandidateAnalysis";
 import ConcentrationDelta from "../components/ConcentrationDelta/ConcentrationDelta";
 import EfficientFrontier from "../components/EfficientFrontier/EfficientFrontier";
@@ -30,11 +32,20 @@ export default function Analysis({ holdings, candidateTicker, sharesOverride, on
   });
 
   // When optimal is computed, push the value up so the input field shows it
+  const queryClient = useQueryClient();
   useEffect(() => {
-    if (query.data?.optimal_allocation?.optimal_shares != null && sharesOverride === null) {
-      onOptimalComputed(query.data.optimal_allocation.optimal_shares);
+    const optimal = query.data?.optimal_allocation?.optimal_shares;
+    if (optimal != null && sharesOverride === null) {
+      // The parent shows this as the share count, which changes the query key.
+      // When the backend already used exactly that count, seed the cache so the
+      // same heavy analysis is not requested a second time.
+      const shown = roundShares(optimal);
+      if (query.data?.effective_shares === shown) {
+        queryClient.setQueryData(["analyzeCandidate", holdings, ticker, shown], query.data);
+      }
+      onOptimalComputed(optimal);
     }
-  }, [query.data, sharesOverride, onOptimalComputed]);
+  }, [query.data, sharesOverride, onOptimalComputed, queryClient, holdings, ticker]);
 
   const profileQuery = useQuery({
     queryKey: ["portfolioProfile", holdings],
@@ -62,42 +73,42 @@ export default function Analysis({ holdings, candidateTicker, sharesOverride, on
   });
 
   if (!enabled) {
-    return (
-      <div className="flex h-64 items-center justify-center text-ink-3">
-        Enter a candidate ticker to analyze.
-      </div>
+    return holdings.length === 0 ? (
+      <EmptyState
+        title="Add your holdings first"
+        body="A test shows what one more stock would do to your portfolio, so it needs something to compare against."
+      />
+    ) : (
+      <EmptyState
+        title="Pick a stock to test"
+        body="Search for a ticker above, or press Test on any stock in Find a stock. You will see how it would change your risk, return and diversification."
+      />
     );
   }
 
   if (query.isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        {isDataProviderBusy(query.failureReason) ? (
-          <DataProviderBusy retrying />
-        ) : (
-          <div className="text-sm text-ink-3">
-            {sharesOverride != null ? "Recalculating..." : "Computing optimal allocation..."}
-          </div>
-        )}
-      </div>
+    return isDataProviderBusy(query.failureReason) ? (
+      <DataProviderBusy retrying />
+    ) : (
+      <Skeleton
+        label={sharesOverride != null ? `Recalculating with ${sharesOverride} ${ticker} shares...` : `Testing ${ticker} and finding a sensible number of shares...`}
+        blocks={["h-80", "h-40", "h-64"]}
+      />
     );
   }
 
   if (isDataProviderBusy(query.error)) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <DataProviderBusy retrying={false} onRetry={() => void query.refetch()} />
-      </div>
-    );
+    return <DataProviderBusy retrying={false} onRetry={() => void query.refetch()} />;
   }
 
   if (query.error) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="glass-card text-sm text-red-400">
-          Error: {query.error instanceof Error ? query.error.message : "Failed to analyze candidate"}
-        </div>
-      </div>
+      <ErrorNotice
+        title={`Couldn't test ${ticker}`}
+        error={query.error}
+        hint="Check the ticker. Listings outside the US often need an exchange suffix, such as TEVA.TA or ASML.AS."
+        onRetry={() => void query.refetch()}
+      />
     );
   }
 

@@ -1,6 +1,6 @@
 const BASE = "";
 
-export const DATA_PROVIDER_BUSY_MESSAGE = "Data provider busy, try again in a minute.";
+export const DATA_PROVIDER_BUSY_MESSAGE = "The market data provider is busy. Try again in a minute.";
 
 /** The backend answered 503/429: Yahoo Finance is throttling us. Transient. */
 export class DataProviderBusyError extends Error {
@@ -17,18 +17,40 @@ export function isDataProviderBusy(error: unknown): error is DataProviderBusyErr
   return error instanceof DataProviderBusyError;
 }
 
-function throwIfNotOk(res: Response): void {
+/** A failed request, carrying the server's own explanation when it gave one. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function throwIfNotOk(res: Response): Promise<void> {
   if (res.ok) return;
   if (res.status === 503 || res.status === 429) {
     const header = Number(res.headers.get("Retry-After"));
     throw new DataProviderBusyError(Number.isFinite(header) && header > 0 ? header : 60);
   }
-  throw new Error(`${res.status} ${res.statusText}`);
+  // FastAPI answers {"detail": "..."}; keep that text, it says what went wrong.
+  let detail = "";
+  try {
+    const body = (await res.json()) as { detail?: unknown };
+    if (typeof body.detail === "string") detail = body.detail;
+  } catch {
+    // Not JSON: fall back to the status line.
+  }
+  const fallback = res.status >= 500
+    ? `The service failed while working on this (error ${res.status}).`
+    : `The request was refused (error ${res.status}).`;
+  throw new ApiError(res.status, detail || fallback);
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
-  throwIfNotOk(res);
+  await throwIfNotOk(res);
   return res.json() as Promise<T>;
 }
 
@@ -175,7 +197,7 @@ export async function getScreenerStream(
   for (const u of universes) params.append("universe", u);
 
   const res = await fetch(`${BASE}/api/market-data/screener/cheap-quality?${params}`);
-  throwIfNotOk(res);
+  await throwIfNotOk(res);
   if (!res.body) throw new Error("No response body");
 
   const reader = res.body.getReader();
