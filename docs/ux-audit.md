@@ -31,7 +31,7 @@ Status: **fixed** (with the PR) or **open**.
 
 | # | Issue | Fix | Status |
 | --- | --- | --- | --- |
-| H1 | Every section title is tracked-out caps at 11px in `#4a5568` (about 2.4:1 contrast): hard to read and all of equal weight. | Sentence-case titles at 15px in `ink-1`; labels in `ink-3`. | open |
+| H1 | Every section title is tracked-out caps at 11px in `#4a5568` (about 2.4:1 contrast): hard to read and all of equal weight. | Sentence-case titles at 15px in `ink-1`; labels in `ink-3`; nothing under 11px. | fixed (#13) |
 | H2 | Analysis headline metrics (Sharpe, volatility, return) are three big cards with the same weight as everything below. | One compact summary strip. | open |
 | H3 | "Min 2 tickers for analysis" sits in the header of the holdings card even when 5 are entered. | Shown only while fewer than 2 holdings. | open |
 | H4 | Concentration shows "HHI : 4157 (10k = concentrated)", jargon with stray spaced colons. | "Concentration index 4,157 of 10,000". | open |
@@ -61,7 +61,7 @@ Status: **fixed** (with the PR) or **open**.
 | --- | --- | --- | --- |
 | K1 | Holdings search, Qty and the "+" button are 30px tall with 12px text; "+" has no label. | 40px controls, "Add" label. | open |
 | K2 | The Qty field traps Tab (always jumps to "+"). | Normal tab order. | open |
-| K3 | Placeholder and disabled text sits at about 2:1. | `ink-3` placeholders. | open |
+| K3 | Placeholder and disabled text sits at about 2:1. | `ink-3` placeholders. | fixed (#13) |
 
 No Hebrew text appears in the app, so there is no RTL work.
 

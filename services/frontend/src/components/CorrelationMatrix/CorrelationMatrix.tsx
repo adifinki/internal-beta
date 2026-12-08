@@ -60,16 +60,16 @@ export default function CorrelationMatrix({ data }: Props) {
   return (
     <div className="glass-card flex h-full flex-col">
       <h2 className="section-title mb-3">
-        Correlation Matrix
+        How your holdings move together
         <InfoTooltip metricKey="correlation_matrix" />
       </h2>
       <div className="flex-1 overflow-x-auto">
         <table className="text-sm" style={{ minWidth: "max-content", margin: tickers.length <= 5 ? "0 auto" : undefined }}>
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-[#111318] p-2" />
+              <th className="sticky left-0 z-10 bg-surface-0 p-2" />
               {tickers.map((t) => (
-                <th key={t} className="px-3 pb-3 font-mono font-medium text-slate-400 text-center">
+                <th key={t} className="px-3 pb-3 font-mono font-medium text-ink-2 text-center">
                   {t}
                 </th>
               ))}
@@ -78,7 +78,7 @@ export default function CorrelationMatrix({ data }: Props) {
           <tbody>
             {tickers.map((row) => (
               <tr key={row}>
-                <td className="sticky left-0 z-10 bg-[#111318] pr-4 py-2 font-mono font-medium text-slate-400 text-right">{row}</td>
+                <td className="sticky left-0 z-10 bg-surface-0 pr-4 py-2 font-mono font-medium text-ink-2 text-right">{row}</td>
                 {tickers.map((col) => {
                   const val = matrix[row]?.[col] ?? 0;
                   const diag = row === col;
@@ -102,7 +102,7 @@ export default function CorrelationMatrix({ data }: Props) {
           className="h-2 w-48 rounded-full"
           style={{ background: "linear-gradient(to right, rgba(5,210,110,0.75), rgba(30,41,55,0.28) 57%, rgba(140,20,20,0.75))" }}
         />
-        <div className="flex w-48 justify-between text-[10px] text-slate-500">
+        <div className="flex w-48 justify-between text-[11px] text-ink-3">
           <span>Diversifying</span>
           <span>Neutral</span>
           <span>Concentrated</span>

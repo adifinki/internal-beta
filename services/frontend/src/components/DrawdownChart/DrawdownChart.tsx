@@ -10,12 +10,12 @@ export default function DrawdownChart({ max_drawdown_pct, max_drawdown_dollars, 
   return (
     <div className="glass-card flex h-full flex-col">
       <h2 className="section-title mb-3">
-        Maximum Drawdown
+        Worst drop (max drawdown)
         <InfoTooltip metricKey="drawdown_section" />
       </h2>
       <div className="grid flex-1 grid-cols-3 items-center gap-3">
         <div className="glass-surface text-center">
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-ink-2">
             Drawdown % <InfoTooltip metricKey="max_drawdown_pct" />
           </div>
           <div className="mt-1 text-2xl font-bold text-red-400">
@@ -23,7 +23,7 @@ export default function DrawdownChart({ max_drawdown_pct, max_drawdown_dollars, 
           </div>
         </div>
         <div className="glass-surface text-center">
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-ink-2">
             Dollar Loss <InfoTooltip metricKey="max_drawdown_dollars" />
           </div>
           <div className="mt-1 text-2xl font-bold text-red-400">
@@ -31,7 +31,7 @@ export default function DrawdownChart({ max_drawdown_pct, max_drawdown_dollars, 
           </div>
         </div>
         <div className="glass-surface text-center">
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-ink-2">
             Recovery Days <InfoTooltip metricKey="recovery_days" />
           </div>
           <div className="mt-1 text-2xl font-bold text-blue-400">

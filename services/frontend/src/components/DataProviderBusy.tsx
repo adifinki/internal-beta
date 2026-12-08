@@ -17,13 +17,13 @@ export default function DataProviderBusy({ retrying, onRetry, compact = false }:
     >
       <span>{DATA_PROVIDER_BUSY_MESSAGE}</span>
       {retrying ? (
-        <span className="text-xs text-slate-500">Retrying automatically…</span>
+        <span className="text-xs text-ink-3">Retrying automatically…</span>
       ) : (
         onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-2.5 py-1 text-[11px] text-slate-400 transition-colors hover:text-slate-200"
+            className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-2 transition-colors hover:text-ink-1"
           >
             Try again
           </button>

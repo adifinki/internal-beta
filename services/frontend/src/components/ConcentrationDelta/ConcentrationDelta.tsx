@@ -13,14 +13,14 @@ function Row({ label, bVal, aVal }: { label: string; bVal: number; aVal: number 
   const delta = aVal - bVal;
   const isNew = bVal === 0 && aVal > 0;
   return (
-    <div className="flex items-center justify-between py-1 border-b border-white/[0.02] last:border-0">
-      <span className="text-slate-400 text-xs">{label}</span>
+    <div className="flex items-center justify-between py-1 border-b border-line last:border-0">
+      <span className="text-ink-2 text-xs">{label}</span>
       <span className="font-mono text-xs">
-        <span className="text-slate-500">{bVal === 0 ? "-" : `${bVal.toFixed(1)}%`}</span>
-        <span className="text-slate-600 mx-1.5">→</span>
-        <span className="text-slate-200">{aVal === 0 ? "-" : `${aVal.toFixed(1)}%`}</span>
+        <span className="text-ink-3">{bVal === 0 ? "-" : `${bVal.toFixed(1)}%`}</span>
+        <span className="text-ink-3 mx-1.5">→</span>
+        <span className="text-ink-1">{aVal === 0 ? "-" : `${aVal.toFixed(1)}%`}</span>
         <span className={`ml-2 w-14 inline-block text-right ${
-          isNew ? "text-blue-400" : delta > 0.5 ? "text-amber-400" : delta < -0.5 ? "text-emerald-400" : "text-slate-600"
+          isNew ? "text-blue-400" : delta > 0.5 ? "text-amber-400" : delta < -0.5 ? "text-emerald-400" : "text-ink-3"
         }`}>
           {isNew ? "+new" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)}`}
         </span>
@@ -44,7 +44,7 @@ export default function ConcentrationDelta({ before, after }: Props) {
   return (
     <div className="glass-card">
       <h2 className="section-title">
-        Concentration Impact <InfoTooltip metricKey="concentration_section" />
+        Concentration impact <InfoTooltip metricKey="concentration_section" />
       </h2>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

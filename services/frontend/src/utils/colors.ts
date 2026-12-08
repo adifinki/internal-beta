@@ -80,7 +80,7 @@ export const CHART_COLORS = [
 
 /** Recharts tooltip style — consistent across all charts. */
 export const CHART_TOOLTIP_STYLE = {
-  backgroundColor: "#1a1d24",
+  backgroundColor: "#252b35",
   border: "1px solid rgba(255,255,255,0.12)",
   borderRadius: 10,
   fontSize: 12,

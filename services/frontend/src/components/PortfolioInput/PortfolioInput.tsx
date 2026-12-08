@@ -116,18 +116,18 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
   return (
     <div className="glass-card">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="section-title mb-0">Portfolio Holdings</h2>
+        <h2 className="section-title mb-0">Your holdings</h2>
         <div className="flex items-center gap-3">
           {!expanded && holdings.length > 0 && (
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-ink-3">
               {holdings.length} holding{holdings.length !== 1 ? "s" : ""}
             </span>
           )}
-          <span className="hidden text-[11px] text-slate-500 sm:inline">Min 2 tickers for analysis</span>
+          <span className="hidden text-[11px] text-ink-3 sm:inline">Min 2 tickers for analysis</span>
           {holdings.length > 0 && (
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="flex items-center gap-1 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2.5 py-1 text-[11px] text-slate-500 transition-colors hover:text-slate-300"
+              className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3 transition-colors hover:text-ink-2"
             >
               {expanded ? "Hide" : "Edit"}
               <svg
@@ -149,19 +149,19 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
           {holdings.map((h) => (
             <div
               key={h.ticker}
-              className="flex items-center gap-1 rounded-lg border border-white/[0.06] bg-white/[0.03] pl-3 pr-1 py-1"
+              className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 pl-3 pr-1 py-1"
             >
-              <span className="font-mono text-xs font-semibold text-slate-200">{h.ticker}</span>
+              <span className="font-mono text-xs font-semibold text-ink-1">{h.ticker}</span>
               <input
                 type="number"
                 min={1}
                 value={h.shares}
                 onChange={(e) => updateShares(h.ticker, Number(e.target.value))}
-                className="w-10 bg-transparent text-center font-mono text-xs text-slate-300 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-10 bg-transparent text-center font-mono text-xs text-ink-2 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 onClick={() => removeHolding(h.ticker)}
-                className="rounded p-0.5 text-slate-600 transition-colors hover:text-red-400"
+                className="rounded p-0.5 text-ink-3 transition-colors hover:text-red-400"
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -192,13 +192,13 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
               }
             }}
             placeholder="Search ticker…"
-            className="w-full rounded-lg border border-white/[0.06] bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-600 outline-none transition-colors focus:border-white/[0.1]"
+            className="w-full rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-xs text-ink-1 placeholder-ink-3 outline-none transition-colors focus:border-ink-4/60"
           />
 
           {dropdownOpen && results.length > 0 && (
             <div
               ref={dropdownRef}
-              className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-white/[0.1] bg-[#1a2030] shadow-xl"
+              className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-ink-4/60 bg-surface-3 shadow-xl"
             >
               {results.map((r, i) => (
                 <button
@@ -209,11 +209,11 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
                   }}
                   onMouseEnter={() => setActiveIndex(i)}
                   className={`flex w-full items-center justify-between px-3 py-1.5 text-left transition-colors ${
-                    i === activeIndex ? "bg-white/[0.06]" : "hover:bg-white/[0.03]"
+                    i === activeIndex ? "bg-surface-3" : "hover:bg-surface-2"
                   }`}
                 >
-                  <span className="font-mono text-xs font-bold text-slate-200">{r.symbol}</span>
-                  <span className="ml-2 truncate text-[10px] text-slate-500">
+                  <span className="font-mono text-xs font-bold text-ink-1">{r.symbol}</span>
+                  <span className="ml-2 truncate text-[11px] text-ink-3">
                     {r.name} · {r.exchange}
                   </span>
                 </button>
@@ -230,14 +230,14 @@ export default function PortfolioInput({ holdings, onChange }: PortfolioInputPro
           onChange={(e) => setShares(Number(e.target.value))}
           onKeyDown={handleQtyKeyDown}
           placeholder="Qty"
-          className="w-14 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2 py-1.5 text-center text-xs text-slate-200 placeholder-slate-600 outline-none transition-colors focus:border-white/[0.1] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="w-14 rounded-lg border border-line bg-surface-2 px-2 py-1.5 text-center text-xs text-ink-1 placeholder-ink-3 outline-none transition-colors focus:border-ink-4/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
 
         <button
           ref={buttonRef}
           onClick={addHolding}
           disabled={!canAdd}
-          className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-white/[0.1] hover:text-slate-200 disabled:opacity-30"
+          className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-xs text-ink-3 transition-colors hover:border-ink-4/60 hover:text-ink-1 disabled:opacity-30"
         >
           +
         </button>

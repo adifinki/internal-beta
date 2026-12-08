@@ -41,7 +41,7 @@ export default function Dashboard({ holdings }: Props) {
 
   if (!enabled) {
     return (
-      <div className="flex h-64 items-center justify-center text-slate-600">
+      <div className="flex h-64 items-center justify-center text-ink-3">
         Add at least 2 holdings to view your portfolio dashboard.
       </div>
     );
@@ -59,7 +59,7 @@ export default function Dashboard({ holdings }: Props) {
         {busyRetrying ? (
           <DataProviderBusy retrying />
         ) : (
-          <div className="text-sm text-slate-500">Loading portfolio analysis...</div>
+          <div className="text-sm text-ink-3">Loading portfolio analysis...</div>
         )}
       </div>
     );
@@ -99,7 +99,7 @@ export default function Dashboard({ holdings }: Props) {
           ...(correlation?.excluded_tickers ?? []),
         ].filter((t, i, a) => a.indexOf(t) === i);
         return skipped.length > 0 ? (
-          <div className="rounded-2xl border border-amber-500/20 bg-amber-950/10 px-5 py-3 text-xs text-slate-400">
+          <div className="rounded-2xl border border-amber-500/20 bg-amber-950/10 px-5 py-3 text-xs text-ink-2">
             <span className="font-medium text-amber-300">No market data: </span>
             {skipped.join(", ")} - excluded from analysis. Try an equivalent ticker on Yahoo Finance.
           </div>
@@ -108,7 +108,7 @@ export default function Dashboard({ holdings }: Props) {
 
       {/* Top metrics row */}
       {analysis && (
-        <div className="grid grid-cols-1 gap-4 stagger-children sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Object.entries(analysis.risk)
             .filter(([key]) => !key.includes("drawdown") && key !== "recovery_days" && key !== "sortino_reliable" && key !== "var_95" && key !== "cvar_95" && key !== "sortino")
             .map(([key, value]) => (
@@ -117,7 +117,7 @@ export default function Dashboard({ holdings }: Props) {
                   {RISK_LABELS[key] ?? titleize(key)}
                   <InfoTooltip metricKey={key} />
                 </div>
-                <div className="mt-3 text-[22px] font-medium tracking-tight gradient-text">
+                <div className="mt-3 text-[22px] font-medium tracking-tight text-ink-1">
                   {fmtMetric(key, value)}
                 </div>
               </div>
@@ -126,13 +126,13 @@ export default function Dashboard({ holdings }: Props) {
       )}
 
       {/* MCTR + Correlation row */}
-      <div className="grid grid-cols-1 gap-6 stagger-children sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {analysis && <MCTRBar mctr={analysis.mctr} />}
         {correlation && <CorrelationMatrix data={correlation} />}
       </div>
 
       {/* Efficient Frontier + Concentration row */}
-      <div className="grid grid-cols-1 gap-6 stagger-children sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {profile && <EfficientFrontier frontier={profile.frontier} />}
         {profile && <ConcentrationChart concentration={profile.concentration} />}
       </div>
@@ -151,7 +151,7 @@ export default function Dashboard({ holdings }: Props) {
       )}
 
       {/* Drawdown */}
-      <div className="grid grid-cols-1 gap-6 stagger-children">
+      <div className="grid grid-cols-1 gap-6">
         {analysis && (
           <DrawdownChart
             max_drawdown_pct={analysis.risk.max_drawdown_pct ?? 0}

@@ -165,7 +165,7 @@ export default function App() {
             <div className="space-y-6">
               {/* Candidate input */}
               <div className="glass-card">
-                <h2 className="section-title">Evaluate a Stock</h2>
+                <h2 className="section-title">Test a stock against your portfolio</h2>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
                   <div className="flex-1">
                     <label className="metric-label mb-1.5 block">Ticker</label>
@@ -174,11 +174,11 @@ export default function App() {
                       value={candidateTicker}
                       onChange={(e) => { setCandidateTicker(e.target.value.toUpperCase()); setCandidateShares(null); }}
                       placeholder="GOOGL"
-                      className="w-full rounded-xl bg-white/[0.03] border border-white/[0.04] px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 outline-none transition-all duration-200 focus:border-white/[0.08]"
+                      className="w-full rounded-xl bg-surface-2 border border-line px-4 py-2.5 text-sm text-ink-1 placeholder-ink-3 outline-none transition-all duration-200 focus:border-ink-4/60"
                     />
                   </div>
                   <div className="w-full sm:w-36">
-                    <label className="metric-label mb-1.5 block">Shares to Add</label>
+                    <label className="metric-label mb-1.5 block">Shares to add</label>
                     <input
                       type="number"
                       min={0}
@@ -189,7 +189,7 @@ export default function App() {
                         setCandidateShares(isNaN(v) || v <= 0 ? null : v);
                       }}
                       placeholder="auto"
-                      className="w-full rounded-xl bg-white/[0.03] border border-white/[0.04] px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 outline-none transition-all duration-200 focus:border-white/[0.08] font-mono"
+                      className="w-full rounded-xl bg-surface-2 border border-line px-4 py-2.5 text-sm text-ink-1 placeholder-ink-3 outline-none transition-all duration-200 focus:border-ink-4/60 font-mono"
                     />
                   </div>
                 </div>

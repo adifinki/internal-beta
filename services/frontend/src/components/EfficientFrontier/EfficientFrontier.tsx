@@ -181,7 +181,7 @@ export default function EfficientFrontier({ frontier, candidatePosition, candida
   return (
     <div className="glass-card flex h-full flex-col">
       <h2 className="section-title mb-3">
-        Efficient Frontier
+        Efficient frontier
         <InfoTooltip metricKey="efficient_frontier" />
       </h2>
       <div
@@ -233,7 +233,7 @@ export default function EfficientFrontier({ frontier, candidatePosition, candida
 
             <Scatter
               data={holdingData}
-              fill="#64748b"
+              fill="#8a94a3"
               name="Holdings"
               legendType="circle"
               shape={(props: unknown) => {
@@ -254,7 +254,7 @@ export default function EfficientFrontier({ frontier, candidatePosition, candida
                 legendType="circle"
                 shape={(props: unknown) => {
                   const { cx, cy } = props as { cx: number; cy: number };
-                  return <circle cx={cx} cy={cy} r={8} fill="#5b8def" stroke="#111318" strokeWidth={2} />;
+                  return <circle cx={cx} cy={cy} r={8} fill="#5b8def" stroke="#161a20" strokeWidth={2} />;
                 }}
               />
             )}
@@ -267,7 +267,7 @@ export default function EfficientFrontier({ frontier, candidatePosition, candida
                 legendType="circle"
                 shape={(props: unknown) => {
                   const { cx, cy } = props as { cx: number; cy: number };
-                  return <circle cx={cx} cy={cy} r={8} fill="#d4a574" stroke="#111318" strokeWidth={2} />;
+                  return <circle cx={cx} cy={cy} r={8} fill="#d4a574" stroke="#161a20" strokeWidth={2} />;
                 }}
               />
             )}
@@ -298,7 +298,7 @@ export default function EfficientFrontier({ frontier, candidatePosition, candida
                 width: TOOLTIP_W,
                 pointerEvents: "none",
                 zIndex: 50,
-                backgroundColor: "#111318",
+                backgroundColor: "#161a20",
                 border: "1px solid rgba(255,255,255,0.08)",
                 borderRadius: 8,
                 padding: "8px 12px",

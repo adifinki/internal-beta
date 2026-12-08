@@ -23,7 +23,7 @@ export default function CandidateAnalysis({ data }: Props) {
       {(() => {
         const betaNum = typeof candidate_metrics.internal_beta === "number" ? candidate_metrics.internal_beta as number : null;
         const corrNum = typeof candidate_metrics.correlation_to_portfolio === "number" ? candidate_metrics.correlation_to_portfolio as number : null;
-        const style = betaNum !== null ? betaCardStyle(betaNum) : { border: "border-white/[0.04]", bg: "bg-white/[0.02]", text: "text-slate-500" };
+        const style = betaNum !== null ? betaCardStyle(betaNum) : { border: "border-line", bg: "bg-surface-2", text: "text-ink-3" };
         const verdict = betaNum !== null ? betaVerdict(betaNum) : "";
 
         return (
@@ -34,7 +34,7 @@ export default function CandidateAnalysis({ data }: Props) {
                   Internal Beta
                   <InfoTooltip metricKey="internal_beta" />
                 </div>
-                <div className="mt-2 text-5xl font-semibold tracking-tight gradient-text">
+                <div className="mt-2 text-5xl font-semibold tracking-tight text-ink-1">
                   {betaNum !== null ? betaNum.toFixed(2) : "--"}
                 </div>
                 <div className={`mt-3 text-sm font-medium ${style.text}`}>
@@ -44,10 +44,10 @@ export default function CandidateAnalysis({ data }: Props) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="glass-surface px-4 py-3 text-center">
                   <div className="metric-label">Correlation</div>
-                  <div className="mt-2 text-xl font-medium tracking-tight text-slate-200">
+                  <div className="mt-2 text-xl font-medium tracking-tight text-ink-1">
                     {corrNum !== null ? corrNum.toFixed(2) : "--"}
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-600">
+                  <div className="mt-1 text-[11px] text-ink-3">
                     {corrNum !== null
                       ? corrNum < 0.3 ? "Strong diversifier"
                       : corrNum < 0.6 ? "Some diversification"
@@ -58,12 +58,12 @@ export default function CandidateAnalysis({ data }: Props) {
                 </div>
                 <div className="glass-surface px-4 py-3 text-center">
                   <div className="metric-label">MCTR</div>
-                  <div className="mt-2 text-xl font-medium tracking-tight text-slate-200">
+                  <div className="mt-2 text-xl font-medium tracking-tight text-ink-1">
                     {typeof candidate_metrics.mctr_contribution === "number"
                       ? (candidate_metrics.mctr_contribution as number).toFixed(4)
                       : "--"}
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-600">
+                  <div className="mt-1 text-[11px] text-ink-3">
                     Risk contribution
                   </div>
                 </div>
@@ -76,12 +76,12 @@ export default function CandidateAnalysis({ data }: Props) {
       {/* Risk Comparison */}
       <div className="glass-card">
         <h2 className="section-title">
-          Risk Comparison
+          Before and after
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/[0.06] text-xs text-slate-400">
+              <tr className="border-b border-line text-xs text-ink-2">
                 <th className="pb-2 text-left font-medium">Metric</th>
                 <th className="pb-2 text-right font-medium">Before</th>
                 <th className="pb-2 text-right font-medium">After</th>
@@ -94,15 +94,15 @@ export default function CandidateAnalysis({ data }: Props) {
                 const after = risk.with_candidate[key] ?? 0;
                 const delta = risk.delta[key] ?? 0;
                 return (
-                  <tr key={key} className="border-b border-white/[0.04] row-hover transition-colors">
-                    <td className="py-2 text-slate-300">
+                  <tr key={key} className="border-b border-line row-hover transition-colors">
+                    <td className="py-2 text-ink-2">
                       {RISK_LABELS[key] ?? titleize(key)}
                       <InfoTooltip metricKey={key} />
                     </td>
-                    <td className="py-2 text-right font-mono text-slate-300">
+                    <td className="py-2 text-right font-mono text-ink-2">
                       {fmtMetric(key, baseline)}
                     </td>
-                    <td className="py-2 text-right font-mono text-slate-100">
+                    <td className="py-2 text-right font-mono text-ink-1">
                       {fmtMetric(key, after)}
                     </td>
                     <td className={`py-2 text-right font-mono font-semibold ${deltaColor(key, delta)}`}>
@@ -122,15 +122,15 @@ export default function CandidateAnalysis({ data }: Props) {
         typeof candidate_metrics.correlation_to_each === "object" && (
           <div className="glass-card">
             <h2 className="section-title">
-              Correlation to Each Holding
+              Correlation with each holding
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {Object.entries(
                 candidate_metrics.correlation_to_each as Record<string, number>,
               ).map(([ticker, corr]) => (
                 <div key={ticker} className="glass-surface p-3 text-center">
-                  <div className="text-xs text-slate-400">{ticker}</div>
-                  <div className="mt-1 text-lg font-bold text-slate-100">
+                  <div className="text-xs text-ink-2">{ticker}</div>
+                  <div className="mt-1 text-lg font-bold text-ink-1">
                     {typeof corr === "number" ? corr.toFixed(4) : "--"}
                   </div>
                 </div>
