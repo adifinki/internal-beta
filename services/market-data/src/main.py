@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .infrastructure.provider import FallbackProvider, market_data_provider
 from .infrastructure.yfinance_adapter import YahooRateLimitedError
 from .routes.screener import router as ScreenerRouter
 from .routes.tickers import router as TickersRouter
@@ -32,6 +33,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     yield
 
     await app.state.redis.aclose()
+    if isinstance(market_data_provider, FallbackProvider):
+        await market_data_provider.aclose()
 
 
 app = FastAPI(
