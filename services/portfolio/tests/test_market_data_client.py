@@ -38,6 +38,7 @@ class TestFetchReturns:
         mock_client.get.assert_awaited_once_with(
             "/tickers/returns",
             params={"tickers": ["AAPL"], "period": "5y"},
+            timeout=120.0,
         )
 
     async def test_returns_dataframe_with_correct_columns(

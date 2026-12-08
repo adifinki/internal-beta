@@ -7,8 +7,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .infrastructure.israeli_funds_adapter import IsraeliFundsUnavailableError
 from .infrastructure.provider import FallbackProvider, market_data_provider
 from .infrastructure.yfinance_adapter import YahooRateLimitedError
+from .routes.funds import router as FundsRouter
 from .routes.screener import router as ScreenerRouter
 from .routes.tickers import router as TickersRouter
 
@@ -45,6 +47,7 @@ app = FastAPI(
 
 app.include_router(TickersRouter)
 app.include_router(ScreenerRouter)
+app.include_router(FundsRouter)
 
 
 @app.exception_handler(YahooRateLimitedError)
@@ -59,6 +62,24 @@ async def yahoo_rate_limited_handler(
         content={
             "detail": "Data provider busy (Yahoo Finance rate limit). "
             "Try again in a minute.",
+            "code": "data_provider_busy",
+            "retry_after": exc.retry_after,
+        },
+    )
+
+
+@app.exception_handler(IsraeliFundsUnavailableError)
+async def israeli_funds_unavailable_handler(
+    request: Request, exc: IsraeliFundsUnavailableError
+) -> JSONResponse:
+    """data.gov.il is down and nothing is cached: transient, retry later."""
+    logger.warning("Answering 503 for %s: %s", request.url.path, exc)
+    return JSONResponse(
+        status_code=503,
+        headers={"Retry-After": str(exc.retry_after)},
+        content={
+            "detail": "Fund data source (data.gov.il) unavailable. "
+            "Try again in a few minutes.",
             "code": "data_provider_busy",
             "retry_after": exc.retry_after,
         },
