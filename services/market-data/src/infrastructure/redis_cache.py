@@ -60,3 +60,16 @@ def get_quality_cache_key(ticker: str) -> str:
 
 def get_search_cache_key(q: str, limit: int) -> str:
     return f"search:{q.lower().strip()}:{limit}"
+
+# Israeli savings funds (Gemel-Net / Pensia-Net): monthly reports, so half a
+# day is fresh. The stale copy is served when data.gov.il is down.
+IL_FUNDS_TTL = 43200  # 12 hours
+IL_FUNDS_STALE_TTL = 14 * 86400  # 14 days
+
+
+def get_il_funds_cache_key(category: str) -> str:
+    return f"il_funds:v1:{category}"
+
+
+def get_il_funds_stale_cache_key(category: str) -> str:
+    return f"il_funds:v1:{category}:stale"

@@ -8,6 +8,7 @@ import { fmtDollar, fmtDollarCompact, fmtPct, fmtNum } from "../utils/format";
 interface Props {
   holdings: Holding[];
   onEditHoldings: () => void;
+  sources?: Record<string, { manual: number; funds: { label: string; shares: number }[] }>;
 }
 
 const COLORS = [
@@ -115,7 +116,7 @@ function DonutChart({ slices, total, size = 240, hovered, onHover }: {
   );
 }
 
-export default function Holdings({ holdings, onEditHoldings }: Props) {
+export default function Holdings({ holdings, sources, onEditHoldings }: Props) {
   const [expandedTicker, setExpandedTicker] = useState<string | null>(null);
   const [hoveredTicker, setHoveredTicker] = useState<string | null>(null);
 
@@ -272,6 +273,14 @@ export default function Holdings({ holdings, onEditHoldings }: Props) {
                               no data
                             </span>
                           )}
+                          {sources?.[r.ticker]?.funds.length ? (
+                            <span
+                              className="whitespace-nowrap rounded border border-accent/30 bg-accent/10 px-1 py-0.5 text-[11px] font-medium text-accent"
+                              title={sources[r.ticker].funds.map((f) => `${fmtNum(f.shares, 2)} shares via ${f.label}`).join("\n")}
+                            >
+                              via fund
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                     </td>

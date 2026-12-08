@@ -7,9 +7,11 @@ interface PortfolioInputProps {
   onChange: (holdings: Holding[]) => void;
   /** Start folded to a one-line summary (used outside the My portfolio tab). */
   collapsed?: boolean;
+  /** Positions added from savings funds (Savings funds tab), counted toward analysis. */
+  fundPositions?: number;
 }
 
-export default function PortfolioInput({ holdings, onChange, collapsed = false }: PortfolioInputProps) {
+export default function PortfolioInput({ holdings, onChange, collapsed = false, fundPositions = 0 }: PortfolioInputProps) {
   const [query, setQuery] = useState("");
   const [selectedTicker, setSelectedTicker] = useState("");
   const [shares, setShares] = useState(0);
@@ -125,7 +127,10 @@ export default function PortfolioInput({ holdings, onChange, collapsed = false }
           )}
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          {holdings.length < 2 && (
+          {fundPositions > 0 && (
+            <span className="text-xs text-ink-3">+{fundPositions} via funds</span>
+          )}
+          {holdings.length + fundPositions < 2 && (
             <span className="text-xs text-ink-3">Add at least 2 to analyze</span>
           )}
           {holdings.length > 0 && (

@@ -301,3 +301,103 @@ export async function searchTickers(q: string, signal?: AbortSignal): Promise<Ti
   const params = new URLSearchParams({ q, limit: "5" });
   return fetchJson<TickerSearchResult[]>(`${BASE}/api/market-data/tickers/search?${params}`, { signal });
 }
+
+// --- Savings funds (Gemel-Net / Pensia-Net, via portfolio-service) ---
+
+export type FundCategory = "pension" | "kupat_gemel_lehashkaa" | "keren_hishtalmut";
+export type FundCurrency = "ILS" | "USD";
+
+export interface AllocationSlice {
+  label: string;
+  /** Share of the fund's balance, 0.25 = 25%. */
+  fraction: number;
+  /** ETF standing in for this slice; null when it is not stocks. */
+  proxy_ticker: string | null;
+}
+
+/** A fund track's latest monthly report. Percent fields are in percent (0.62 = 0.62%). */
+export interface IsraeliFund {
+  fund_id: number;
+  name: string;
+  category: FundCategory;
+  classification: string;
+  company: string;
+  specialization: string | null;
+  sub_specialization: string | null;
+  report_period: string;
+  total_assets_ils_m: number | null;
+  management_fee_pct: number | null;
+  deposit_fee_pct: number | null;
+  ytd_return_pct: number | null;
+  return_3y_annual_pct: number | null;
+  return_5y_annual_pct: number | null;
+  std_dev_pct: number | null;
+  sharpe: number | null;
+  stock_exposure_pct: number | null;
+  foreign_exposure_pct: number | null;
+  fx_exposure_pct: number | null;
+  liquid_assets_pct: number | null;
+  allocation: AllocationSlice[];
+}
+
+export interface FundCompany {
+  company: string;
+  funds: IsraeliFund[];
+}
+
+export interface FundCategoryCatalog {
+  category: FundCategory;
+  source: string;
+  report_period: string;
+  companies: FundCompany[];
+}
+
+export interface FundSelection {
+  category: FundCategory;
+  fund_id: number;
+  amount: number;
+  currency: FundCurrency;
+}
+
+export interface DerivedHolding {
+  ticker: string;
+  shares: number;
+  source: { category: FundCategory; fund_id: number; fund_name: string; company: string };
+}
+
+export interface SliceBreakdown extends AllocationSlice {
+  amount_usd: number;
+  shares: number | null;
+}
+
+export interface SelectionBreakdown {
+  category: FundCategory;
+  fund_id: number;
+  fund_name: string;
+  company: string;
+  report_period: string;
+  amount: number;
+  currency: FundCurrency;
+  usd_ils_rate: number | null;
+  amount_usd: number;
+  slices: SliceBreakdown[];
+  counted_usd: number;
+}
+
+export interface DeriveHoldingsResult {
+  holdings: DerivedHolding[];
+  selections: SelectionBreakdown[];
+  missing: { category: FundCategory; fund_id: number }[];
+}
+
+export async function getFundCategory(category: FundCategory): Promise<FundCategoryCatalog> {
+  return fetchJson(`${BASE}/api/portfolio/funds/${category}`);
+}
+
+export async function deriveFundHoldings(selections: FundSelection[]): Promise<DeriveHoldingsResult> {
+  return fetchJson(`${BASE}/api/portfolio/funds/derive-holdings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ selections }),
+  });
+}

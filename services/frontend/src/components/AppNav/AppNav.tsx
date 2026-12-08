@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
-export type Tab = "holdings" | "dashboard" | "screener" | "candidate";
+export type Tab = "holdings" | "savings" | "dashboard" | "screener" | "candidate";
 
 export const TABS: { id: Tab; label: string; short: string; icon: ReactNode }[] = [
   {
@@ -12,6 +12,16 @@ export const TABS: { id: Tab; label: string; short: string; icon: ReactNode }[] 
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" />
         <path d="M10 3v7l5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    id: "savings",
+    label: "Savings funds",
+    short: "Savings",
+    icon: (
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M3 8.5L10 4l7 4.5M4.5 9v6.5M8.5 9v6.5M11.5 9v6.5M15.5 9v6.5M3 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -56,7 +66,7 @@ interface Props {
 }
 
 /**
- * The app's four sections. Every tab is always visible: a segmented bar in the
+ * The app's five sections. Every tab is always visible: a segmented bar in the
  * header from 768px up, a fixed bottom dock below that. Arrow keys move between
  * tabs (WAI-ARIA tabs pattern).
  */
@@ -83,7 +93,7 @@ export default function AppNav({ active, onChange, variant }: Props) {
         aria-label="Sections"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface-0/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <div role="tablist" aria-label="Sections" className="grid grid-cols-4">
+        <div role="tablist" aria-label="Sections" className="grid grid-cols-5">
           {TABS.map((tab, i) => {
             const selected = tab.id === active;
             return (
