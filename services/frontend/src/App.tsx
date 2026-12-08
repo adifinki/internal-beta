@@ -5,6 +5,8 @@ import Holdings from "./pages/Holdings";
 import Dashboard from "./pages/Dashboard";
 import Analysis from "./pages/Analysis";
 import Screener from "./pages/Screener";
+import AppNav, { TABS } from "./components/AppNav/AppNav";
+import type { Tab } from "./components/AppNav/AppNav";
 
 const LS_KEY = "portfolio_saved";
 
@@ -22,7 +24,6 @@ function loadFromLocalStorage(): SavedState | null {
   }
 }
 
-type Tab = "holdings" | "dashboard" | "candidate" | "screener";
 
 function parseHoldingsFromUrl(): Holding[] {
   const h = new URLSearchParams(window.location.search).get("h");
@@ -37,16 +38,9 @@ function parseHoldingsFromUrl(): Holding[] {
 
 function parseTabFromUrl(): Tab {
   const t = new URLSearchParams(window.location.search).get("tab");
-  const valid: Tab[] = ["holdings", "dashboard", "candidate", "screener"];
-  return valid.includes(t as Tab) ? (t as Tab) : "holdings";
+  return TABS.some((tab) => tab.id === t) ? (t as Tab) : "holdings";
 }
 
-const TABS: { id: Tab; label: string; tooltip: string }[] = [
-  { id: "holdings", label: "My Portfolio", tooltip: "View your current positions" },
-  { id: "dashboard", label: "Analysis", tooltip: "Understand your portfolio" },
-  { id: "screener", label: "Find a Stock", tooltip: "Find underpriced quality stocks" },
-  { id: "candidate", label: "Test a Stock", tooltip: "Analyze how adding a specific stock would impact your portfolio" },
-];
 
 export default function App() {
   const [holdings, setHoldings] = useState<Holding[]>(() => {
@@ -69,6 +63,12 @@ export default function App() {
   }, [holdings, activeTab]);
 
   const [hasSaved, setHasSaved] = useState(() => localStorage.getItem(LS_KEY) !== null);
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const t = setTimeout(() => setJustSaved(false), 1800);
+    return () => clearTimeout(t);
+  }, [justSaved]);
   const [candidateTicker, setCandidateTicker] = useState("");
   const [candidateShares, setCandidateShares] = useState<number | null>(null);
 
@@ -76,6 +76,7 @@ export default function App() {
     const state: SavedState = { holdings };
     localStorage.setItem(LS_KEY, JSON.stringify(state));
     setHasSaved(true);
+    setJustSaved(true);
   }
 
   function deleteFromLocalStorage() {
@@ -95,52 +96,48 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#111318] text-slate-300">
-      {/* Header */}
-      <header className="border-b border-white/[0.03] px-4 py-4 flex items-center justify-between sm:px-8 sm:py-5">
-        <h1 className="flex items-center gap-3">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="9.5" cy="12" r="6.5" stroke="rgba(148,163,184,0.2)" strokeWidth="1" />
-            <circle cx="14.5" cy="12" r="6.5" stroke="rgba(148,163,184,0.45)" strokeWidth="1" />
-          </svg>
-          <span className="text-[15px] font-normal tracking-wide text-slate-500">
-            internal<span className="ml-1 font-medium text-slate-300">beta</span>
-          </span>
-        </h1>
-        <div className="flex items-center gap-2">
-          {/* Save button */}
-          <div className="relative group">
+    <div className="min-h-screen bg-surface-0 pb-[calc(64px+env(safe-area-inset-bottom))] text-ink-2 md:pb-0">
+      {/* Header: brand, sections, save. Sticky so the sections stay in reach on long pages. */}
+      <header className="sticky top-0 z-40 border-b border-line bg-surface-0/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
+          <h1 className="flex shrink-0 items-center gap-2.5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="9.5" cy="12" r="6.5" stroke="rgb(var(--ink-3))" strokeWidth="1.2" />
+              <circle cx="14.5" cy="12" r="6.5" stroke="rgb(var(--accent))" strokeWidth="1.2" />
+            </svg>
+            <span className="text-[15px] tracking-wide text-ink-3">
+              internal<span className="ml-1 font-medium text-ink-1">beta</span>
+            </span>
+          </h1>
+
+          <AppNav variant="bar" active={activeTab} onChange={setActiveTab} />
+
+          <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={saveToLocalStorage}
-              className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-white/[0.1] hover:text-slate-200"
+              title="Keep these holdings in this browser so they load next visit"
+              className="flex items-center gap-1.5 rounded-lg border border-line bg-surface-1 px-3 py-1.5 text-xs text-ink-2 transition-colors hover:border-ink-4 hover:text-ink-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                 <path d="M2 2h7l2 2v7a1 1 0 01-1 1H2a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
                 <rect x="4" y="8" width="5" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2"/>
                 <rect x="4" y="2" width="4" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2"/>
               </svg>
-              Save
+              <span aria-live="polite">{justSaved ? "Saved" : "Save"}</span>
             </button>
-            <div className="pointer-events-none absolute right-0 top-full mt-2 w-52 rounded-lg bg-[#1a1d24] border border-white/[0.08] px-3 py-2 text-[11px] leading-relaxed text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50">
-              Saves your current portfolio holdings to this browser's local storage so they load automatically next visit.
-            </div>
-          </div>
-          {/* Delete from local storage button */}
-          {hasSaved && (
-            <div className="relative group">
+            {hasSaved && (
               <button
                 onClick={deleteFromLocalStorage}
-                className="rounded-lg border border-white/[0.06] bg-white/[0.03] p-1.5 text-slate-600 transition-colors hover:border-red-400/20 hover:text-red-400"
+                aria-label="Forget saved holdings"
+                title="Forget the holdings saved in this browser (what is on screen stays)"
+                className="rounded-lg border border-line bg-surface-1 p-1.5 text-ink-3 transition-colors hover:border-loss/40 hover:text-loss focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                <svg width="15" height="15" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path d="M2 3.5h9M5 3.5V2.5a.5.5 0 01.5-.5h2a.5.5 0 01.5.5v1M3.5 3.5l.5 7h5l.5-7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
-              <div className="pointer-events-none absolute right-0 top-full mt-2 w-52 rounded-lg bg-[#1a1d24] border border-white/[0.08] px-3 py-2 text-[11px] leading-relaxed text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50">
-                Removes your saved portfolio from local storage. The current session is not affected.
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
@@ -148,31 +145,14 @@ export default function App() {
         {/* Portfolio Input */}
         <PortfolioInput holdings={holdings} onChange={setHoldings} />
 
-        {/* Tab bar */}
-        <div className="mt-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex gap-1 rounded-2xl bg-white/[0.02] p-1 w-fit mx-4 min-w-max sm:mx-auto">
-            {TABS.map((tab) => (
-              <div key={tab.id} className="relative group">
-                <button
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-5 py-2 text-xs font-medium transition-all duration-300 ${
-                    activeTab === tab.id
-                      ? "rounded-xl bg-white/[0.06] text-slate-200"
-                      : "rounded-xl text-slate-600 hover:text-slate-400"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-                <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 w-56 rounded-lg bg-[#1a1d24] border border-white/[0.08] px-3 py-2 text-[11px] leading-relaxed text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50">
-                  {tab.tooltip}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Tab content */}
-        <div className="mt-8 fade-in">
+        <div
+          key={activeTab}
+          id="tab-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-bar-${activeTab}`}
+          className="mt-8 fade-in"
+        >
           {activeTab === "holdings" && <Holdings holdings={holdings} />}
 
           {activeTab === "dashboard" && <Dashboard holdings={holdings} />}
@@ -226,6 +206,8 @@ export default function App() {
           )}
         </div>
       </div>
+
+      <AppNav variant="dock" active={activeTab} onChange={setActiveTab} />
     </div>
   );
 }

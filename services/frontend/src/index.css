@@ -2,8 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Surfaces, darkest to lightest */
+  --surface-0: 16 19 23;   /* #101317 page */
+  --surface-1: 22 26 32;   /* #161a20 card */
+  --surface-2: 28 33 41;   /* #1c2129 nested, inputs */
+  --surface-3: 37 43 53;   /* #252b35 selected, hover */
+  --line: 42 48 58;        /* #2a303a borders, rules */
+  /* Text, strongest to weakest. ink-3 is the floor for readable text (>= 4.5:1 on surface-1). */
+  --ink-1: 236 240 245;    /* #ecf0f5 */
+  --ink-2: 184 192 204;    /* #b8c0cc */
+  --ink-3: 138 148 163;    /* #8a94a3 */
+  --ink-4: 96 105 120;     /* #606978 disabled, decoration only */
+  /* Signal */
+  --accent: 122 162 255;   /* #7aa2ff */
+  --gain: 74 211 148;      /* #4ad394 */
+  --loss: 242 116 107;     /* #f2746b */
+  --caution: 232 184 92;   /* #e8b85c */
+  color-scheme: dark;
+}
+
 body {
-  background-color: #111318;
+  background-color: rgb(var(--surface-0));
   color: #c8d0dc;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
